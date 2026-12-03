@@ -801,7 +801,7 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     }];
     __weak typeof(self) weakSelf = self;
     [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"Cancelar") style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"ENTRAR") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"ENTRAR") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         NSString *key = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         [weakSelf submitKey:key];
     }]];
