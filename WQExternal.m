@@ -535,102 +535,15 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
 
 - (void)showLoginScreen
 {
-    self.apiKey = nil;
-    self.functions = @[];
-    self.patchFunction = nil;
+    // Login UI permanently disabled. Always land on the dashboard.
+    // Key can still be entered later via the INFORMAR KEY button flow if desired,
+    // but the full login screen (wallpaper + particles) is never shown.
     [self.refreshTimer invalidate];
     self.refreshTimer = nil;
-    [self clearContent];
-
-    UIImageView *wallpaper = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"LoginBackground"]];
-    wallpaper.translatesAutoresizingMaskIntoConstraints = NO;
-    wallpaper.contentMode = UIViewContentModeScaleAspectFill;
-    wallpaper.clipsToBounds = YES;
-    wallpaper.userInteractionEnabled = NO;
-    [self.view addSubview:wallpaper];
-    [NSLayoutConstraint activateConstraints:@[
-        [wallpaper.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [wallpaper.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [wallpaper.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [wallpaper.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-    ]];
-    UIView *shade = [UIView new];
-    shade.translatesAutoresizingMaskIntoConstraints = NO;
-    shade.backgroundColor = [UIColor colorWithWhite:0.015 alpha:0.24];
-    shade.userInteractionEnabled = NO;
-    [self.view addSubview:shade];
-    [NSLayoutConstraint activateConstraints:@[
-        [shade.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [shade.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [shade.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [shade.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-    ]];
-    self.loginParticlesDownLayer = [self newLoginParticleLayerGoingUp:NO];
-    self.loginParticlesUpLayer = [self newLoginParticleLayerGoingUp:YES];
-    [self.view.layer addSublayer:self.loginParticlesDownLayer];
-    [self.view.layer addSublayer:self.loginParticlesUpLayer];
-
-    UIView *glow = [self backgroundGlow];
-    [self.view addSubview:glow];
-    [NSLayoutConstraint activateConstraints:@[
-        [glow.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [glow.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [glow.widthAnchor constraintEqualToConstant:420],
-        [glow.heightAnchor constraintEqualToConstant:380],
-    ]];
-
-    UIStackView *stack = nil;
-    [self newScrollViewWithStack:&stack];
-    stack.alignment = UIStackViewAlignmentFill;
-    UIView *topSpace = [UIView new];
-    [topSpace.heightAnchor constraintEqualToConstant:78].active = YES;
-    [stack addArrangedSubview:topSpace];
-    [stack addArrangedSubview:[self brandViewWithVIP:YES]];
-    UIView *space = [UIView new];
-    [space.heightAnchor constraintEqualToConstant:28].active = YES;
-    [stack addArrangedSubview:space];
-
-    self.keyField = [UITextField new];
-    self.keyField.translatesAutoresizingMaskIntoConstraints = NO;
-    self.keyField.backgroundColor = WQExternalColor(19, 22, 31);
-    self.keyField.textColor = WQExternalColor(240, 241, 247);
-    self.keyField.tintColor = WQExternalColor(102, 246, 162);
-    self.keyField.font = [UIFont monospacedSystemFontOfSize:15 weight:UIFontWeightMedium];
-    self.keyField.placeholder = WQLocalized(@"Insira sua Key");
-    self.keyField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:self.keyField.placeholder attributes:@{
-        NSForegroundColorAttributeName: WQExternalColor(126, 130, 145),
-        NSFontAttributeName: [UIFont systemFontOfSize:14 weight:UIFontWeightRegular],
-    }];
-    self.keyField.secureTextEntry = YES;
-    self.keyField.autocapitalizationType = UITextAutocapitalizationTypeNone;
-    self.keyField.autocorrectionType = UITextAutocorrectionTypeNo;
-    self.keyField.spellCheckingType = UITextSpellCheckingTypeNo;
-    self.keyField.clearButtonMode = UITextFieldViewModeWhileEditing;
-    self.keyField.returnKeyType = UIReturnKeyGo;
-    self.keyField.delegate = self;
-    self.keyField.layer.cornerRadius = 14;
-    self.keyField.layer.borderWidth = 1;
-    self.keyField.layer.borderColor = WQExternalColor(67, 58, 91).CGColor;
-    UIView *leftPad = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 15, 1)];
-    self.keyField.leftView = leftPad;
-    self.keyField.leftViewMode = UITextFieldViewModeAlways;
-    [self.keyField.heightAnchor constraintEqualToConstant:54].active = YES;
-    [stack addArrangedSubview:self.keyField];
-
-    self.loginMessageLabel = [UILabel new];
-    self.loginMessageLabel.numberOfLines = 0;
-    self.loginMessageLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
-    self.loginMessageLabel.textColor = WQExternalColor(255, 115, 133);
-    self.loginMessageLabel.hidden = YES;
-    [stack addArrangedSubview:self.loginMessageLabel];
-
-    UIButton *enter = [self primaryButtonWithTitle:WQLocalized(@"ENTRAR")];
-    [enter addTarget:self action:@selector(submitKey) forControlEvents:UIControlEventTouchUpInside];
-    [enter.heightAnchor constraintEqualToConstant:54].active = YES;
-    [stack addArrangedSubview:enter];
-    UIView *bottomSpace = [UIView new];
-    [bottomSpace.heightAnchor constraintGreaterThanOrEqualToConstant:48].active = YES;
-    [stack addArrangedSubview:bottomSpace];
+    if (!self.operationStates) self.operationStates = [NSMutableDictionary dictionary];
+    if (!self.operationVersions) self.operationVersions = [NSMutableDictionary dictionary];
+    if (!self.functions) self.functions = @[];
+    [self showDashboardScreen];
 }
 
 - (void)showDashboardScreen
@@ -712,7 +625,7 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
         UIButton *loginButton = [self secondaryButtonWithTitle:WQLocalized(@"INFORMAR KEY")];
         loginButton.enabled = !self.working && !self.loading;
         loginButton.alpha = loginButton.enabled ? 1.0 : 0.48;
-        [loginButton addTarget:self action:@selector(showLoginScreen) forControlEvents:UIControlEventTouchUpInside];
+        [loginButton addTarget:self action:@selector(promptForKey) forControlEvents:UIControlEventTouchUpInside];
         [self.dashboardStack addArrangedSubview:loginButton];
     }
 
@@ -874,29 +787,53 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
 
 #pragma mark - Login
 
-- (void)submitKey
+- (void)promptForKey
 {
-    [self.keyField resignFirstResponder];
-    NSString *key = [self.keyField.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:WQLocalized(@"Key EXTERNAL")
+                                                                   message:WQLocalized(@"Informe sua Key para liberar o catálogo e as funções.")
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = WQLocalized(@"Insira sua Key");
+        textField.secureTextEntry = YES;
+        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        textField.autocorrectionType = UITextAutocorrectionTypeNo;
+        textField.returnKeyType = UIReturnKeyGo;
+    }];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"Cancelar") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"ENTRAR") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *key = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        [weakSelf submitKey:key];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)submitKey:(NSString *)key
+{
     if (!key.length) {
-        self.loginMessageLabel.text = WQLocalized(@"Informe sua Key.");
-        self.loginMessageLabel.hidden = NO;
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:WQLocalized(@"Key")
+                                                                       message:WQLocalized(@"Informe sua Key.")
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
         return;
     }
-    self.loginMessageLabel.hidden = YES;
     self.loading = YES;
-    [self setLoginButtonEnabled:NO];
+    [self rebuildDashboardCards];
     NSDictionary *body = @{ @"client": @"EXTERNAL Allan IOS" };
     [self requestPath:@"/auth/verify" method:@"POST" apiKey:key body:body completion:^(NSData *data, NSHTTPURLResponse *response, NSError *error) {
         self.loading = NO;
-        [self setLoginButtonEnabled:YES];
         NSDictionary *json = [self jsonDictionary:data];
         if (error || response.statusCode != 200 || ![json[@"authenticated"] boolValue]) {
-            self.loginMessageLabel.text = WQExternalServerError(data, error.localizedDescription ?: WQLocalized(@"Key inválida ou servidor indisponível."));
-            self.loginMessageLabel.hidden = NO;
+            NSString *msg = WQExternalServerError(data, error.localizedDescription ?: WQLocalized(@"Key inválida ou servidor indisponível."));
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:WQLocalized(@"Falha na autenticação")
+                                                                           message:msg
+                                                                    preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
+            [self rebuildDashboardCards];
             return;
         }
-        // The Key stays in memory only. A fresh app launch always returns to login.
         self.apiKey = key;
         self.functions = @[];
         self.patchFunction = nil;
@@ -909,26 +846,8 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     }];
 }
 
-- (void)setLoginButtonEnabled:(BOOL)enabled
-{
-    for (UIView *view in self.view.subviews) {
-        if (![view isKindOfClass:UIScrollView.class]) continue;
-        for (UIView *child in ((UIScrollView *)view).subviews) {
-            if (![child isKindOfClass:UIStackView.class]) continue;
-            for (UIView *arranged in ((UIStackView *)child).arrangedSubviews) {
-                if (![arranged isKindOfClass:UIButton.class]) continue;
-                UIButton *button = (UIButton *)arranged;
-                button.enabled = enabled;
-                button.alpha = enabled ? 1.0 : 0.58;
-                [button setTitle:enabled ? WQLocalized(@"ENTRAR") : WQLocalized(@"CONECTANDO") forState:UIControlStateNormal];
-            }
-        }
-    }
-}
-
 - (BOOL)textFieldShouldReturn:(UITextField *)textField
 {
-    if (textField == self.keyField) [self submitKey];
     return YES;
 }
 
@@ -1003,9 +922,12 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     self.loading = NO;
     self.working = NO;
     self.dashboardStack = nil;
-    [self showLoginScreen];
-    self.loginMessageLabel.text = WQLocalized(@"A Key foi revogada ou não está mais autorizada.");
-    self.loginMessageLabel.hidden = NO;
+    [self showDashboardScreen];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:WQLocalized(@"Key")
+                                                                   message:WQLocalized(@"A Key foi revogada ou não está mais autorizada.")
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:WQLocalized(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)logoutAndShowLogin
@@ -1018,7 +940,7 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     self.loading = NO;
     self.working = NO;
     self.dashboardStack = nil;
-    [self showLoginScreen];
+    [self showDashboardScreen];
 }
 
 #pragma mark - Live catalog and updates
