@@ -113,7 +113,14 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     configuration.timeoutIntervalForResource = 90.0;
     self.session = [NSURLSession sessionWithConfiguration:configuration];
 
-    [self showLoginScreen];
+    // Login screen removed: start directly on the post-login dashboard.
+    // API key remains required for catalog/functions; without it the UI shows empty state.
+    self.apiKey = nil;
+    self.functions = @[];
+    self.patchFunction = nil;
+    self.operationStates = [NSMutableDictionary dictionary];
+    self.operationVersions = [NSMutableDictionary dictionary];
+    [self showDashboardScreen];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(applicationBecameActive)
                                                name:UIApplicationDidBecomeActiveNotification object:nil];
 }
@@ -647,8 +654,13 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     UIView *brand = [self brandViewWithVIP:NO];
     [stack addArrangedSubview:brand];
     self.connectionLabel = [UILabel new];
-    self.connectionLabel.text = self.loading ? WQLocalized(@"SINCRONIZANDO") : WQLocalized(@"ONLINE");
-    self.connectionLabel.textColor = WQExternalColor(118, 229, 161);
+    if (self.apiKey.length) {
+        self.connectionLabel.text = self.loading ? WQLocalized(@"SINCRONIZANDO") : WQLocalized(@"ONLINE");
+        self.connectionLabel.textColor = WQExternalColor(118, 229, 161);
+    } else {
+        self.connectionLabel.text = WQLocalized(@"SEM KEY");
+        self.connectionLabel.textColor = WQExternalColor(255, 190, 112);
+    }
     self.connectionLabel.font = [UIFont monospacedSystemFontOfSize:10 weight:UIFontWeightBold];
     self.connectionLabel.textAlignment = NSTextAlignmentCenter;
     [stack addArrangedSubview:self.connectionLabel];
@@ -683,6 +695,26 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
         [self.dashboardStack addArrangedSubview:self.connectionLabel];
     }
     if (self.updateLabel) [self.dashboardStack addArrangedSubview:self.updateLabel];
+
+    // Optional Key entry: login screen is no longer forced at launch.
+    if (self.apiKey.length) {
+        UILabel *keyStatus = [self smallStatusLabel:WQLocalized(@"KEY AUTORIZADA") color:WQExternalColor(118, 229, 161)];
+        [self.dashboardStack addArrangedSubview:keyStatus];
+        UIButton *logoutButton = [self secondaryButtonWithTitle:WQLocalized(@"SAIR / TROCAR KEY")];
+        logoutButton.enabled = !self.working && !self.loading;
+        logoutButton.alpha = logoutButton.enabled ? 1.0 : 0.48;
+        [logoutButton addTarget:self action:@selector(logoutAndShowLogin) forControlEvents:UIControlEventTouchUpInside];
+        [self.dashboardStack addArrangedSubview:logoutButton];
+    } else {
+        UILabel *keyHint = [self smallStatusLabel:WQLocalized(@"Sem Key — funções do servidor ficam indisponíveis.") color:WQExternalColor(255, 190, 112)];
+        keyHint.numberOfLines = 0;
+        [self.dashboardStack addArrangedSubview:keyHint];
+        UIButton *loginButton = [self secondaryButtonWithTitle:WQLocalized(@"INFORMAR KEY")];
+        loginButton.enabled = !self.working && !self.loading;
+        loginButton.alpha = loginButton.enabled ? 1.0 : 0.48;
+        [loginButton addTarget:self action:@selector(showLoginScreen) forControlEvents:UIControlEventTouchUpInside];
+        [self.dashboardStack addArrangedSubview:loginButton];
+    }
 
     NSString *folderName = [NSUserDefaults.standardUserDefaults stringForKey:kWQExternalFolderNameKey];
     NSString *folderText = self.folderAccessIssue.length ? self.folderAccessIssue : folderName.length
@@ -974,6 +1006,19 @@ static BOOL WQExternalValidDestination(NSString *directory, NSString *fileName)
     [self showLoginScreen];
     self.loginMessageLabel.text = WQLocalized(@"A Key foi revogada ou não está mais autorizada.");
     self.loginMessageLabel.hidden = NO;
+}
+
+- (void)logoutAndShowLogin
+{
+    [self.refreshTimer invalidate];
+    self.refreshTimer = nil;
+    self.apiKey = nil;
+    self.functions = @[];
+    self.patchFunction = nil;
+    self.loading = NO;
+    self.working = NO;
+    self.dashboardStack = nil;
+    [self showLoginScreen];
 }
 
 #pragma mark - Live catalog and updates
