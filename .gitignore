@@ -1,43 +1,53 @@
-# macOS
-.DS_Store
-
-# Xcode user state
-xcuserdata/
-*.xcuserstate
-*.xccheckout
-*.xcscmblueprint
-
-# Build products
+# Build output and temporary test data
 build/
 DerivedData/
 *.ipa
-*.xcarchive
-*.dSYM
+*.xcarchive/
+*.dSYM/
 *.dSYM.zip
-*.app
+*.app/
+*.appex/
+*.o
+*.swiftmodule
+*.swiftdoc
+*.ipa.tmp
+.work/
+tests/.build/
+outputs/
 
-# Swift Package Manager
-.build/
-.swiftpm/
+# Xcode / macOS
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
 
-# Signing material and local configuration
-*.cer
-*.p12
-*.pem
-*.key
-*.mobileprovision
+# Local secrets and signing material (never commit certificates/profiles)
 .env
 .env.*
 !.env.example
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.p8
+*.pem
+*.key
+*.privatekey
+.secrets/
+secrets/
 
-# Local QA artifacts and internal working notes
-/*.png
-/tasks/
-/Tests/
-/CONTRIBUTING.md
-/SECURITY.md
+# CocoaPods / Bundler / Fastlane local state, if added later
+Pods/
+.bundle/
+vendor/bundle/
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/readme.md
+fastlane/.env
 
-# Temporary files
-*.tmp
-*.swp
-*~
+# Python / project tooling
+__pycache__/
+*.py[cod]
+.manus/
