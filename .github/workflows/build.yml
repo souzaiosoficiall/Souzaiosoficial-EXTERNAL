@@ -1,204 +1,80 @@
-name: Build unsigned iOS IPA
-
+name: Build Allan iOS V2 WQFiles
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
-
-permissions:
-  contents: read
-
-concurrency:
-  group: unsigned-ipa-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main]
 
 jobs:
-  build:
-    name: Build unsigned IPA
-    runs-on: macos-15-intel
-    timeout-minutes: 60
-
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
-      - name: Check out source
+      - name: Checkout V2
         uses: actions/checkout@v4
-
-      - name: Prepare project source
-        id: source
-        shell: bash
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.2'
+      - name: Locate or extract project
         run: |
           set -euo pipefail
-          SOURCE_DIR="$GITHUB_WORKSPACE"
-          if [[ ! -f "$SOURCE_DIR/build.sh" ]] && ! find "$SOURCE_DIR" -type d \( -name '*.xcodeproj' -o -name '*.xcworkspace' \) -print -quit | grep -q .; then
-            ZIP="$GITHUB_WORKSPACE/EXTERNAL-Allan-IOS-project.zip"
-            [[ -f "$ZIP" ]] || { echo "No build.sh/Xcode project or project ZIP found in repository root." >&2; exit 1; }
-            SOURCE_DIR="$RUNNER_TEMP/external-allan-ios"
-            mkdir -p "$SOURCE_DIR"
-            /usr/bin/unzip -oq "$ZIP" -d "$SOURCE_DIR"
-            if [[ ! -f "$SOURCE_DIR/build.sh" ]]; then
-              NESTED_BUILD=$(find "$SOURCE_DIR" -type f -name build.sh -not -path '*/.git/*' | head -n 1 || true)
-              [[ -n "$NESTED_BUILD" ]] && SOURCE_DIR=$(dirname "$NESTED_BUILD")
-            fi
+          PROJECT_ROOT="$(dirname "$(find . -type f -name build.sh -print -quit)")"
+          if [ -z "$PROJECT_ROOT" ] || [ "$PROJECT_ROOT" = "." ]; then PROJECT_ROOT="."; fi
+          if [ ! -f "$PROJECT_ROOT/build.sh" ]; then
+            PROJECT_ZIP="$(find . -maxdepth 4 -type f -iname '*.zip' -print -quit || true)"
+            if [ -z "$PROJECT_ZIP" ]; then echo "ERRO: build.sh e ZIP não encontrados."; find . -maxdepth 4 -type f | sort | sed -n '1,160p'; exit 1; fi
+            EXTRACT_ROOT="$RUNNER_TEMP/allan-ios-v2-source"
+            rm -rf "$EXTRACT_ROOT"; mkdir -p "$EXTRACT_ROOT"; unzip -q "$PROJECT_ZIP" -d "$EXTRACT_ROOT"
+            PROJECT_ROOT="$(dirname "$(find "$EXTRACT_ROOT" -type f -name build.sh -print -quit)")"
           fi
-          [[ -f "$SOURCE_DIR/build.sh" ]] || find "$SOURCE_DIR" -type d \( -name '*.xcodeproj' -o -name '*.xcworkspace' \) -print -quit | grep -q . || {
-            echo "Extracted source contains neither build.sh nor an Xcode project/workspace." >&2
-            exit 1
-          }
-          echo "directory=$SOURCE_DIR" >> "$GITHUB_OUTPUT"
-          echo "Project source directory: $SOURCE_DIR"
-
-      - name: Show Apple build environment and install optional dependencies
-        working-directory: ${{ steps.source.outputs.directory }}
-        shell: bash
+          if [ -z "$PROJECT_ROOT" ] || [ ! -f "$PROJECT_ROOT/build.sh" ]; then echo "ERRO: o ZIP não contém build.sh."; exit 1; fi
+          if [ ! -f "$PROJECT_ROOT/tests/run_all_tests.sh" ]; then echo "ERRO: tests/run_all_tests.sh não foi encontrado em $PROJECT_ROOT."; exit 1; fi
+          PROJECT_ROOT="$(cd "$PROJECT_ROOT" && pwd)"
+          echo "PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+          echo "EXTRACT_ROOT=${EXTRACT_ROOT:-}" >> "$GITHUB_ENV"
+          echo "Projeto encontrado em: $PROJECT_ROOT"
+      - name: Check V2 branding assets
         run: |
           set -euo pipefail
-          xcode-select -p
+          cd "$PROJECT_ROOT"
+          SEARCH_ROOT="${EXTRACT_ROOT:-$(cd "$PROJECT_ROOT/.." && pwd)}"
+          for asset in AllanIOSLogo.png AllanIOSWordmark.png; do
+            if [ ! -s "$asset" ]; then
+              SOURCE_ASSET="$(find "$SEARCH_ROOT" -type f -name "$asset" -print -quit || true)"
+              if [ -z "$SOURCE_ASSET" ]; then
+                echo "ERRO: asset V2 ausente no projeto ou no ZIP: $asset"
+                find "$SEARCH_ROOT" -type f \( -iname '*.png' -o -iname '*.zip' \) | sort | sed -n '1,160p'
+                exit 1
+              fi
+              echo "Copiando asset encontrado no ZIP: $SOURCE_ASSET -> $PROJECT_ROOT/$asset"
+              cp "$SOURCE_ASSET" "$PROJECT_ROOT/$asset"
+            fi
+            file "$asset"
+          done
+      - name: Show toolchain
+        run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-          ruby --version
-          python3 --version
-          if [[ -f Gemfile ]]; then
-            bundle config set path vendor/bundle
-            bundle install --jobs 4 --retry 3
-          fi
-          if [[ -f Podfile ]]; then
-            if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
-            if [[ -f Gemfile ]]; then bundle exec pod install; else pod install; fi
-          else
-            echo "No Podfile: no CocoaPods dependencies to install."
-          fi
-
-      - name: Detect project, scheme, and Bundle ID
-        id: detect
-        working-directory: ${{ steps.source.outputs.directory }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          WORKSPACE=$(find . -type d -name '*.xcworkspace' -not -path './.git/*' -not -path './build/*' | sort | head -n 1 || true)
-          PROJECT=$(find . -type d -name '*.xcodeproj' -not -path './.git/*' -not -path './build/*' | sort | head -n 1 || true)
-          METHOD=custom
-          SELECTED_CONTAINER="custom build.sh"
-          SCHEME=custom
-          BUNDLE_ID=""
-          if [[ -f Info.plist ]]; then
-            BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Info.plist 2>/dev/null || true)
-          fi
-
-          if [[ -n "$WORKSPACE" || -n "$PROJECT" ]]; then
-            METHOD=xcode
-            if [[ -n "$WORKSPACE" ]]; then
-              SELECTED_CONTAINER="$WORKSPACE"
-              CONTAINER_ARGS=(-workspace "$WORKSPACE")
-            else
-              SELECTED_CONTAINER="$PROJECT"
-              CONTAINER_ARGS=(-project "$PROJECT")
-            fi
-            xcodebuild "${CONTAINER_ARGS[@]}" -list -json > "$RUNNER_TEMP/xcode-list.json"
-            SCHEME=$(python3 - "$RUNNER_TEMP/xcode-list.json" <<'PY'
-          import json, sys
-          with open(sys.argv[1], encoding="utf-8") as source:
-              data = json.load(source)
-          container = data.get("workspace") or data.get("project") or {}
-          schemes = container.get("schemes") or []
-          if not schemes:
-              raise SystemExit("No shared Xcode scheme was found")
-          print(next((s for s in schemes if any(w in s.lower() for w in ("external", "allan", "wqfiles"))), schemes[0]))
-          PY
-          )
-            xcodebuild "${CONTAINER_ARGS[@]}" -scheme "$SCHEME" -configuration Release -showBuildSettings -json > "$RUNNER_TEMP/xcode-settings.json" 2>/dev/null || true
-            XCODE_BUNDLE_ID=$(python3 - "$RUNNER_TEMP/xcode-settings.json" <<'PY'
-          import json, sys
-          try:
-              with open(sys.argv[1], encoding="utf-8") as source:
-                  targets = json.load(source)
-          except (OSError, json.JSONDecodeError):
-              targets = []
-          settings = [item.get("buildSettings", {}) for item in targets]
-          app = next((s for s in settings if s.get("PRODUCT_TYPE") == "com.apple.product-type.application" and s.get("PRODUCT_BUNDLE_IDENTIFIER")), None)
-          chosen = app or next((s for s in settings if s.get("PRODUCT_BUNDLE_IDENTIFIER")), {})
-          print(chosen.get("PRODUCT_BUNDLE_IDENTIFIER", ""))
-          PY
-          )
-            if [[ -n "$XCODE_BUNDLE_ID" ]]; then BUNDLE_ID="$XCODE_BUNDLE_ID"; fi
-          else
-            [[ -f build.sh ]] || { echo "No Xcode project/workspace or build.sh found in $PWD." >&2; exit 1; }
-            [[ -f Info.plist ]] || { echo "Info.plist is required to identify the bundle." >&2; exit 1; }
-          fi
-
-          [[ -n "$BUNDLE_ID" ]] || { echo "Could not determine the Bundle ID." >&2; exit 1; }
-          echo "method=$METHOD" >> "$GITHUB_OUTPUT"
-          echo "project=$SELECTED_CONTAINER" >> "$GITHUB_OUTPUT"
-          echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
-          echo "bundle_id=$BUNDLE_ID" >> "$GITHUB_OUTPUT"
-          echo "Build method: $METHOD"
-          echo "Project/workspace: $SELECTED_CONTAINER"
-          echo "Scheme: $SCHEME"
-          echo "Bundle ID: $BUNDLE_ID"
-
-      - name: Build unsigned IPA
-        working-directory: ${{ steps.source.outputs.directory }}
-        shell: bash
+      - name: Build and validate IPA
         env:
-          BUILD_METHOD: ${{ steps.detect.outputs.method }}
-          XCODE_PROJECT: ${{ steps.detect.outputs.project }}
-          XCODE_SCHEME: ${{ steps.detect.outputs.scheme }}
-          XCODE_BUNDLE_ID: ${{ steps.detect.outputs.bundle_id }}
+          WQFILES_FINAL_IPA: ${{ github.workspace }}/Allan-iOS-V2-WQFiles.ipa
+          WQ_TEST_TIMEOUT: 300
+          WQ_SKIP_INODE_CHECKPOINT: 1
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/build"
-          if [[ "$BUILD_METHOD" == custom ]]; then
-            EXTERNAL_UNSIGNED_IPA=1 EXTERNAL_FINAL_IPA="$GITHUB_WORKSPACE/build/EXTERNAL-Allan-IOS.ipa" bash ./build.sh
-          else
-            DERIVED="$GITHUB_WORKSPACE/build/DerivedData"
-            PRODUCT_DIR="$DERIVED/Build/Products/Release-iphoneos"
-            mkdir -p "$GITHUB_WORKSPACE/build/ipa/Payload"
-            if [[ "$XCODE_PROJECT" == *.xcworkspace ]]; then
-              xcodebuild -workspace "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
-            else
-              xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
-            fi
-            APP=""
-            while IFS= read -r candidate; do
-              candidate_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$candidate/Info.plist" 2>/dev/null || true)
-              if [[ "$candidate_id" == "$XCODE_BUNDLE_ID" ]]; then APP="$candidate"; break; fi
-            done < <(find "$PRODUCT_DIR" -maxdepth 1 -type d -name '*.app' ! -name '*.appex' | sort)
-            [[ -n "$APP" ]] || { echo "Built app with Bundle ID $XCODE_BUNDLE_ID not found." >&2; exit 1; }
-            [[ ! -e "$APP/_CodeSignature" && ! -f "$APP/embedded.mobileprovision" ]] || { echo "Build unexpectedly contains signing material." >&2; exit 1; }
-            ditto "$APP" "$GITHUB_WORKSPACE/build/ipa/Payload/$(basename "$APP")"
-            (cd "$GITHUB_WORKSPACE/build/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/build/EXTERNAL-Allan-IOS.ipa" Payload)
-          fi
-
-      - name: Verify IPA is unsigned and summarize build
-        shell: bash
-        env:
-          BUILD_METHOD: ${{ steps.detect.outputs.method }}
-          DETECTED_PROJECT: ${{ steps.detect.outputs.project }}
-          DETECTED_SCHEME: ${{ steps.detect.outputs.scheme }}
-          DETECTED_BUNDLE_ID: ${{ steps.detect.outputs.bundle_id }}
-        run: |
-          set -euo pipefail
-          IPA="$GITHUB_WORKSPACE/build/EXTERNAL-Allan-IOS.ipa"
-          [[ -s "$IPA" ]] || { echo "IPA was not produced: $IPA" >&2; exit 1; }
-          /usr/bin/unzip -tqq "$IPA"
-          if /usr/bin/unzip -Z1 "$IPA" | grep -E '(^|/)_CodeSignature/|embedded\.mobileprovision$' >/dev/null; then
-            echo "IPA contains a signature or provisioning profile." >&2
-            exit 1
-          fi
-          {
-            echo "## Unsigned iOS IPA"
-            printf -- '- Artifact: `%s`\n' "EXTERNAL-Allan-IOS.ipa"
-            printf -- '- Build route: `%s`\n' "$BUILD_METHOD"
-            printf -- '- Project/workspace: `%s`\n' "$DETECTED_PROJECT"
-            printf -- '- Scheme: `%s`\n' "$DETECTED_SCHEME"
-            printf -- '- Bundle ID: `%s`\n' "$DETECTED_BUNDLE_ID"
-            echo "- Signing: none; re-sign with the required App Group entitlement before installation."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload IPA artifact
+          cd "$PROJECT_ROOT"
+          chmod +x build.sh tests/run_all_tests.sh
+          ( while sleep 30; do echo "Ainda executando a suíte WQFiles…"; done ) &
+          HEARTBEAT_PID=$!
+          trap 'kill "$HEARTBEAT_PID" 2>/dev/null || true' EXIT
+          ./build.sh
+          kill "$HEARTBEAT_PID" 2>/dev/null || true
+          test -s "$WQFILES_FINAL_IPA"
+          unzip -tqq "$WQFILES_FINAL_IPA"
+          unzip -l "$WQFILES_FINAL_IPA" | grep -q 'Payload/WQFiles.app/Info.plist'
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: EXTERNAL-Allan-IOS-unsigned-IPA-${{ github.run_number }}
-          path: build/EXTERNAL-Allan-IOS.ipa
+          name: Allan-iOS-V2-WQFiles
+          path: Allan-iOS-V2-WQFiles.ipa
           if-no-files-found: error
-          retention-days: 14
