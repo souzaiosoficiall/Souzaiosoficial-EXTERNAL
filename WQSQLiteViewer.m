@@ -763,7 +763,7 @@ static BOOL wq_sqlite_bind_typed(sqlite3_stmt *stmt, int index, NSString *text, 
         [_textView.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:8],
         [_textView.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-8],
     ]];
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Run") style:UIBarButtonItemStyleProminent
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Run") style:UIBarButtonItemStyleDone
                                                                              target:self action:@selector(run)];
     [_textView becomeFirstResponder];
 }
@@ -1011,7 +1011,7 @@ static int wq_sqlite_edit_authorizer(void *__unused context, int action, const c
     sql.enabled = _snapshot != nil && !_saving;
     NSMutableArray *items = [NSMutableArray new];
     if (_snapshot.editing) {
-        UIBarButtonItem *save = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Save") style:UIBarButtonItemStyleProminent
+        UIBarButtonItem *save = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Save") style:UIBarButtonItemStyleDone
                                                                 target:self action:@selector(confirmSave)];
         save.enabled = _snapshot.dirty && !_saving;
         [items addObject:save];
