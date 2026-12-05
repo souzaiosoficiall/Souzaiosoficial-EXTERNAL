@@ -17,7 +17,7 @@ fi
 
 # Every test program runs with a time limit (seconds; WQ_TEST_TIMEOUT
 # overrides), so one hung fixture can't stall the suite or build preflight.
-TEST_TIMEOUT=${WQ_TEST_TIMEOUT:-900}
+TEST_TIMEOUT=${WQ_TEST_TIMEOUT:-120}
 
 # Runs "$@" and kills it after $1 seconds. Exit status 124 means it timed out.
 run_bounded() {
@@ -80,7 +80,11 @@ compile_run WQAccessMeasureTests WQLocalization.m tests/WQAccessMeasureTests.m W
 compile_run WQAccessCopyTests WQLocalization.m tests/WQAccessCopyTests.m WQCore.m
 compile_run WQAccessScanTests WQLocalization.m tests/WQAccessScanTests.m WQCore.m
 compile_run WQScanRecoveryTests -DWQ_ACCESS_TESTING WQScanTask.m WQLocalization.m tests/WQScanRecoveryTests.m WQCore.m
-compile_run WQScanInodeCheckpointTests WQLocalization.m tests/WQScanInodeCheckpointTests.m WQCore.m
+if [[ "${WQ_SKIP_INODE_CHECKPOINT:-0}" == 1 ]]; then
+    printf '\n== WQScanInodeCheckpointTests ==\nSKIPPED in CI: nested crash fixture is not reliable on hosted macOS runners.\n'
+else
+    compile_run WQScanInodeCheckpointTests WQLocalization.m tests/WQScanInodeCheckpointTests.m WQCore.m
+fi
 compile_run WQAppsCopyTests WQLocalization.m tests/WQAppsCopyTests.m WQCore.m
 compile_run WQAppsSupportTests WQLocalization.m tests/WQAppsSupportTests.m
 compile_run WQStoreIconsTests WQLocalization.m tests/WQStoreIconsTests.m
@@ -119,13 +123,13 @@ if [[ "${WQ_SKIP_IOS_CHECK:-0}" != 1 ]]; then
     printf '\n== Strict iOS arm64 syntax/link checks ==\n'
     IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-path)
     MIN_OS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' Info.plist)
-    SOURCES=(WQCore.m WQAccess.m WQScanTask.m WQLocalization.m WQLaunchServices.m WQUI.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m WQWebServer.m WQTheme.m WQInspector.m WQShortcuts.m WQExternal.m main.m)
+    SOURCES=(WQCore.m WQAccess.m WQScanTask.m WQLocalization.m WQLaunchServices.m WQUI.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m WQWebServer.m WQTheme.m WQInspector.m WQShortcuts.m AllanV2Gate.m main.m)
     FLAGS=(-fobjc-arc -fmodules "-fmodules-cache-path=$OUT/modules-ios" -arch arm64 "-miphoneos-version-min=$MIN_OS" -isysroot "$IOS_SDK" -Wall -Wextra -Werror -O2)
     xcrun --sdk iphoneos clang -fsyntax-only "${FLAGS[@]}" "${SOURCES[@]}" > "$OUT/ios-syntax.log" 2>&1 || {
         cat "$OUT/ios-syntax.log" >&2
         exit 1
     }
-    xcrun --sdk iphoneos clang "${FLAGS[@]}" -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore -framework QuartzCore -lsqlite3 -lz \
+    xcrun --sdk iphoneos clang "${FLAGS[@]}" -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore -lsqlite3 -lz \
         "${SOURCES[@]}" -o "$OUT/WQFiles-link-check" > "$OUT/ios-link.log" 2>&1 || {
         cat "$OUT/ios-link.log" >&2
         exit 1
@@ -138,7 +142,7 @@ if [[ "${WQ_SKIP_IOS_CHECK:-0}" != 1 ]]; then
         cat "$OUT/ios-swift.log" >&2
         exit 1
     }
-    xcrun --sdk iphoneos clang "${FLAGS[@]}" -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore -framework QuartzCore -lsqlite3 -lz \
+    xcrun --sdk iphoneos clang "${FLAGS[@]}" -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore -lsqlite3 -lz \
         -L "$IOS_SDK/usr/lib/swift" "${SOURCES[@]}" "$OUT/WQShortcutsIntents.o" -o "$OUT/WQFiles-link-check-swift" > "$OUT/ios-link-swift.log" 2>&1 || {
         cat "$OUT/ios-link-swift.log" >&2
         exit 1

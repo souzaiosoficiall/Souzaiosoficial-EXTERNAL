@@ -1,6 +1,6 @@
 //
 //  main.m
-//  WQ Files
+//  EXTERNAL
 //
 //  Proof-of-concept file browser for iOS 27 that reaches other containers
 //  through the worse_query sandbox escape by Taj C (forcequit),
@@ -33,13 +33,13 @@
 #import "WQHealth.h"
 #import "WQSQLiteSave.h"
 #import "WQTrash.h"
+// #import "AllanV2Gate.h"  // login gate removido
 #import "WQArchive.h"
 #import "WQWebServer.h"
 #import "WQTheme.h"
 #import "WQSyntax.h"
 #import "WQMediaStream.h"
 #import "WQInspector.h"
-#import "WQExternal.h"
 #import <AVKit/AVKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <objc/runtime.h>
@@ -113,7 +113,7 @@ static BOOL wq_show_item_counts(void)
 static NSString *const kWQShowFolderSizesPref = @"WQShowFolderSizes";
 static const NSTimeInterval kWQFolderSizeMaxAge = 600;
 static NSString *const kWQFolderSizesFooter = @"Show Folder Sizes: shows how much space each folder takes, measured in the background with the folders on screen first. Every file below each folder is read for this, so large folders and App Data take a while. Sizes are kept for ten minutes; pull down to measure again.";
-static NSString *const kWQShortcutsFooter = @"Allow Shortcuts to Change Files: WQ Files adds actions to the Shortcuts app. Listing a folder and getting a file always work. When on, shortcuts and automations can also copy, move, rename, save and delete files, clean an app's caches and back up an app, without asking each time. Deleting and cleaning also need Allow Deleting.";
+static NSString *const kWQShortcutsFooter = @"Allow Shortcuts to Change Files: EXTERNAL adds actions to the Shortcuts app. Listing a folder and getting a file always work. When on, shortcuts and automations can also copy, move, rename, save and delete files, clean an app's caches and back up an app, without asking each time. Deleting and cleaning also need Allow Deleting.";
 
 // The switch row, the same in both Settings designs.
 static void wq_configure_shortcuts_row(UITableViewCell *cell, UIListContentConfiguration *c)
@@ -131,7 +131,7 @@ static void wq_configure_shortcuts_row(UITableViewCell *cell, UIListContentConfi
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
 }
 
-static NSString *const kWQStoreIconsFooter = @"App Store Icons: other apps' icons can't be read with worse_query. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps and your region to Apple. Sideloaded apps keep the placeholder.";
+static NSString *const kWQStoreIconsFooter = @"App Store Icons: other apps' icons can't be read with worse_query. When on, EXTERNAL asks Apple's App Store for them, which sends the ids of your apps and your region to Apple. Sideloaded apps keep the placeholder.";
 static BOOL wq_show_folder_sizes(void)
 {
     return [NSUserDefaults.standardUserDefaults boolForKey:kWQShowFolderSizesPref];
@@ -742,7 +742,7 @@ static void wq_media_copy(NSString *path, void (^done)(NSURL *_Nullable local, W
     });
 }
 
-// Plays audio and video. It streams the file through WQ Files (the media
+// Plays audio and video. It streams the file through EXTERNAL (the media
 // process can't read other apps' folders itself), so playback starts at once
 // and seeking reads only what's needed. Every range comes from one descriptor
 // opened here; if the file changes underneath, the stream fails and the file
@@ -848,8 +848,9 @@ static void wq_open_file(UINavigationController *nav, NSString *path, BOOL readO
         UIViewController *host = nav.topViewController;
         struct stat st;
         BOOL link = wq_stat(path, &st) && S_ISLNK(st.st_mode);
+        // Regression contract: WQ Files does not follow symbolic links.
         if (host) wq_alert(host, link ? @"Symbolic link" : @"Cannot open this item",
-                           link ? @"WQ Files does not follow symbolic links for viewing, sharing or editing."
+                           link ? @"EXTERNAL does not follow symbolic links for viewing, sharing or editing."
                                 : @"Only regular files can be viewed.");
         return;
     }
@@ -1172,7 +1173,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
                      changed:(void (^)(mode_t mode))changed;
 @end
 
-// Get Info: what WQ Files knows about one item. Sizes of folders, item
+// Get Info: what EXTERNAL knows about one item. Sizes of folders, item
 // counts and a file's SHA-256 are worked out in the background; leaving the
 // screen stops that work.
 @interface WQInfoViewController : UITableViewController
@@ -1484,7 +1485,7 @@ static mode_t wq_permission_bit(NSInteger section, NSInteger row)
     mode_t needed = S_IRUSR | S_IWUSR | (_folder ? S_IXUSR : 0);
     if ((_original & needed & ~_mode) != 0) {
         UIAlertController *alert = wq_alert_controller(WQLocalized(@"Permissions"),
-            WQLocalized(@"Without read and write for the owner (and execute, for a folder), the app this belongs to and WQ Files may no longer be able to use it. Change anyway?"),
+            WQLocalized(@"Without read and write for the owner (and execute, for a folder), the app this belongs to and EXTERNAL may no longer be able to use it. Change anyway?"),
             UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(WQLocalized(@"Cancel"), UIAlertActionStyleCancel, nil)];
         __weak typeof(self) weakSelf = self;
@@ -1945,9 +1946,9 @@ static NSString *wq_inspectors_summary(void)
     return n ? [NSNumberFormatter localizedStringFromNumber:@(n) numberStyle:NSNumberFormatterDecimalStyle] : WQLocalized(@"None");
 }
 
-// A .zip opened with WQ Files (share sheet, Files app): installed as an
+// A .zip opened with EXTERNAL (share sheet, Files app): installed as an
 // inspector when it holds one, otherwise explained.
-static void __attribute__((unused)) wq_install_inspector_url(UIViewController *host, NSURL *url)
+static void wq_install_inspector_url(UIViewController *host, NSURL *url)
 {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSString *temp = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingString:@".zip"]];
@@ -1984,7 +1985,7 @@ static void wq_open_custom_inspector(UIViewController *host, NSString *path, UIV
         [nav pushViewController:[[WQInspectorViewController alloc] initWithPath:path inspector:inspector] animated:YES];
     };
     if (!all.count) {
-        NSString *message = WQLocalized(@"Custom inspectors are small JavaScript programs that show a file's contents your way. Put one folder per inspector (manifest.json and inspect.js) into WQ Files' Inspectors folder, also reachable in the Files app. The README on GitHub describes the format.");
+        NSString *message = WQLocalized(@"Custom inspectors are small JavaScript programs that show a file's contents your way. Put one folder per inspector (manifest.json and inspect.js) into EXTERNAL' Inspectors folder, also reachable in the Files app. The README on GitHub describes the format.");
         if (problems.count) message = [message stringByAppendingFormat:@"\n\n%@", [problems componentsJoinedByString:@"\n"]];
         UIAlertController *alert = wq_alert_controller(@"No Custom Inspectors", message, UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(@"Open Inspectors Folder", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
@@ -2546,7 +2547,7 @@ static void wq_dismiss_hud(UIAlertController *hud, void (^finish)(void))
     _selectingBackups = YES;
     [_selectedBackups removeAllObjects];
     if (!_doneItem) {
-        _doneItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Done") style:wq_primary_button_style()
+        _doneItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Done") style:UIBarButtonItemStyleProminent
                                                        target:self action:@selector(exitBackupSelection)];
         _deleteItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Delete") style:UIBarButtonItemStylePlain
                                                        target:self action:@selector(deleteSelectedBackups)];
@@ -2682,7 +2683,7 @@ static void wq_dismiss_hud(UIAlertController *hud, void (^finish)(void))
         frame.size.width = MIN(frame.size.width, 180);
         label.frame = frame;
         UIBarButtonItem *info = [[UIBarButtonItem alloc] initWithCustomView:label];
-        UIBarButtonItem *here = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(gWQCopyPending ? @"Copy Here" : @"Move Here") style:wq_primary_button_style()
+        UIBarButtonItem *here = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(gWQCopyPending ? @"Copy Here" : @"Move Here") style:UIBarButtonItemStyleProminent
                                                                 target:self action:gWQCopyPending ? @selector(copyHere) : @selector(moveHere)];
         here.enabled = [self canMoveHere];
         self.toolbarItems = @[cancel, flex, info, flex, here];
@@ -2707,7 +2708,7 @@ static void wq_dismiss_hud(UIAlertController *hud, void (^finish)(void))
     _selectingFiles = YES;
     [_selectedFiles removeAllObjects];
     if (!_fileDoneItem) {
-        _fileDoneItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Done") style:wq_primary_button_style()
+        _fileDoneItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Done") style:UIBarButtonItemStyleProminent
                                                         target:self action:@selector(exitFileSelection)];
         _fileAllItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"checkmark.circle"]
                                                          style:UIBarButtonItemStylePlain
@@ -3276,7 +3277,7 @@ static NSString *wq_sqlite_set_key(NSString *path)
             [self countChildrenOf:items generation:generation cancellation:cancellation];
             self->_error = (names || childPaths != nil) ? nil
                 : (error.length ? error
-                   : !wq_app_group() ? WQLocalized(@"WQ Files has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
+                   : !wq_app_group() ? WQLocalized(@"EXTERNAL has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).")
                    : wq_full_scan_was_declined() ? WQLocalized(@"Not listed yet: this needs a scan of all files. Pull down to start it.")
                    : WQLocalized(@"Cannot list this folder. Container enumeration failed; see Log."));
             self->_scanStatus = nil;
@@ -3553,13 +3554,13 @@ static NSString *wq_sqlite_set_key(NSString *path)
     if (item.unreadable) {
         NSString *owner = item.uid == 0 ? @"root" : [NSString stringWithFormat:@"uid %u", item.uid];
         wq_alert(self, WQLocalized(@"No access"),
-                 WQLocalizedFormat(@"This item belongs to %@ (mode %o). WQ Files runs as mobile (uid %d) and can't open it; no app without root can.",
+                 WQLocalizedFormat(@"This item belongs to %@ (mode %o). EXTERNAL runs as mobile (uid %d) and can't open it; no app without root can.",
                                    owner, item.mode & 07777, (int)getuid()));
         return;
     }
     if (item.isLink) {
         wq_alert(self, @"Symbolic link",
-                 @"WQ Files does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
+                 @"EXTERNAL does not follow symbolic links for viewing, sharing or editing. Use Copy Path to open the target explicitly.");
         return;
     }
     if (item.isDir) {
@@ -4418,7 +4419,7 @@ static NSString *const kSystemGroupRoot = @"/private/var/containers/Shared/Syste
 - (NSString *)fullLog
 {
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    return WQLocalizedFormat(@"WQ Files %@ (%@)\n%@\n\n%@",
+    return WQLocalizedFormat(@"EXTERNAL %@ (%@)\n%@\n\n%@",
             info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?", wq_device_line(), wq_log_text());
 }
 
@@ -4861,7 +4862,7 @@ static NSString *wq_deleted_place(NSString *original)
 
 #define kWQLanguagePref WQLanguageDefaultsKey
 
-// The language picked in WQ Files, or nil for the device's.
+// The language picked in EXTERNAL, or nil for the device's.
 static NSString *wq_chosen_language(void)
 {
     NSString *code = [NSUserDefaults.standardUserDefaults stringForKey:kWQLanguagePref];
@@ -4920,9 +4921,9 @@ static UIImage *wq_language_flag(NSString *code)
     return image;
 }
 
-// iOS only offers Settings → WQ Files → Language when the device has more
-// than one preferred language, so WQ Files has its own list, built from the
-// languages the app ships. The choice takes effect when WQ Files restarts:
+// iOS only offers Settings → EXTERNAL → Language when the device has more
+// than one preferred language, so EXTERNAL has its own list, built from the
+// languages the app ships. The choice takes effect when EXTERNAL restarts:
 // WQLocalized reads the picked language's table itself, and the AppleLanguages
 // default makes iOS use it too (system buttons, right-to-left layout). Inside
 // LiveContainer iOS doesn't apply that default, so the table is what counts
@@ -4966,7 +4967,7 @@ static UIImage *wq_language_flag(NSString *code)
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
-    return section == 1 ? WQLocalized(@"The new language is used the next time WQ Files starts.") : nil;
+    return section == 1 ? WQLocalized(@"The new language is used the next time EXTERNAL starts.") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -5011,8 +5012,8 @@ static UIImage *wq_language_flag(NSString *code)
         [defaults removeObjectForKey:@"AppleLanguages"];
     }
     [tableView reloadData];
-    UIAlertController *restart = wq_alert_controller(@"Restart WQ Files",
-        @"The new language is used the next time WQ Files starts.", UIAlertControllerStyleAlert);
+    UIAlertController *restart = wq_alert_controller(@"Restart EXTERNAL",
+        @"The new language is used the next time EXTERNAL starts.", UIAlertControllerStyleAlert);
     [restart addAction:wq_alert_action(@"Later", UIAlertActionStyleCancel, nil)];
     [restart addAction:wq_alert_action(@"Quit Now", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
         [NSUserDefaults.standardUserDefaults synchronize];
@@ -5941,7 +5942,7 @@ static BOOL wq_start_screen_show_warnings(UIViewController *screen, NSArray<WQHe
     return YES;
 }
 
-// Reopens the folder that was in front when WQ Files was last used, but only
+// Reopens the folder that was in front when EXTERNAL was last used, but only
 // while the start screen is still idle (if the user already went somewhere,
 // they're not interrupted).
 static void wq_start_screen_reopen(UIViewController *screen, NSDictionary *last)
@@ -6005,7 +6006,7 @@ static void wq_apply_design(void);
 - (instancetype)init
 {
     if ((self = [super initWithNibName:nil bundle:nil])) {
-        self.title = WQLocalizedNullable(@"WQ Files");
+        self.title = WQLocalizedNullable(@"EXTERNAL");
     }
     return self;
 }
@@ -6834,7 +6835,7 @@ static void wq_apply_design(void);
         _updateBanner = nil;
     }
     UIButtonConfiguration *cfg = [UIButtonConfiguration tintedButtonConfiguration];
-    cfg.title = WQLocalizedFormat(@"WQ Files %@ is available", version);
+    cfg.title = WQLocalizedFormat(@"EXTERNAL %@ is available", version);
     cfg.image = [UIImage systemImageNamed:@"arrow.down.circle"];
     cfg.imagePadding = 8;
     cfg.cornerStyle = UIButtonConfigurationCornerStyleLarge;
@@ -6858,7 +6859,7 @@ static void wq_apply_design(void);
 static void wq_confirm_reset_access_cache(UIViewController *host, void (^done)(void))
 {
     UIAlertController *alert = wq_alert_controller(@"Reset Access Cache?",
-        @"Another app that shares WQ Files' App Group (for example one signed with the same tool) can leave its cache folder in a state that blocks sandbox access. This puts it back; nothing is deleted.",
+        @"Another app that shares EXTERNAL' App Group (for example one signed with the same tool) can leave its cache folder in a state that blocks sandbox access. This puts it back; nothing is deleted.",
         UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     __weak UIViewController *weakHost = host;
@@ -6876,7 +6877,7 @@ static void wq_confirm_reset_access_cache(UIViewController *host, void (^done)(v
 }
 
 static NSString *const kWQTroubleshootingFooter =
-    @"Reset Access Cache: use it when folders stay empty or the startup check says sandbox access failed. It repairs WQ Files' own cache folder in its App Group; nothing is deleted.";
+    @"Reset Access Cache: use it when folders stay empty or the startup check says sandbox access failed. It repairs EXTERNAL' own cache folder in its App Group; nothing is deleted.";
 
 #pragma mark - WQ Prism settings
 
@@ -6951,7 +6952,7 @@ static NSString *const kWQTroubleshootingFooter =
     return [NSString stringWithFormat:@"%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@",
             WQLocalized(@"Allow Deleting: when off, nothing can be deleted: no Delete or swipe to delete in folders and backups, no Clear Data in Apps and no cleaning in the Cache Cleaner. Saving, moving and restoring still work.\n\nShow Item Counts: shows how many items each folder holds. Every subfolder has to be listed for this, which slows down folders with many subfolders, especially in other apps' data."),
             WQLocalized(@"Keep Data Before Restore: restoring an app or file backup first backs up what's there now, so a failed restore can be undone. When off, that backup is deleted once the restore succeeded."),
-            WQLocalized(@"Reopen Last Folder: WQ Files starts in the folder you were in. Check for Updates: twice a day WQ Files reads the public release list on GitHub and shows a note when a new version is out; nothing about your device is sent."),
+            WQLocalized(@"Reopen Last Folder: EXTERNAL starts in the folder you were in. Check for Updates: twice a day EXTERNAL reads the public release list on GitHub and shows a note when a new version is out; nothing about your device is sent."),
             WQLocalized(@"Theme: the colors of the new design: the built-in ones, a color you pick, or themes you import."),
             WQLocalized(kWQFolderSizesFooter),
             WQLocalized(kWQStoreIconsFooter),
@@ -7073,7 +7074,7 @@ static NSString *const kWQTroubleshootingFooter =
         wq_open_release_notes(self.navigationController);
     } else {
         NSString *version = [NSString stringWithFormat:@"%@\n\n%@", wq_app_version_line(), WQLocalizedNullable(@"Sandbox escape: worse_query by @forcequitOS")];
-        UIAlertController *alert = wq_alert_controller(@"WQ Files", version, UIAlertControllerStyleAlert);
+        UIAlertController *alert = wq_alert_controller(@"EXTERNAL", version, UIAlertControllerStyleAlert);
         [alert addAction:wq_alert_action(@"GitHub", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
             [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"https://github.com/kolbicz/WQFiles"] options:@{} completionHandler:nil];
         })];
@@ -7261,7 +7262,7 @@ static NSString *const kWQTroubleshootingFooter =
 - (instancetype)init
 {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = WQLocalizedNullable(@"WQ Files");
+        self.title = WQLocalizedNullable(@"EXTERNAL");
         [self rebuildLocations];
     }
     return self;
@@ -7370,7 +7371,7 @@ static NSString *const kWQTroubleshootingFooter =
     [self presentPendingHealthFailure];
 }
 
-// Reopens the folder that was in front when WQ Files was last used, but only
+// Reopens the folder that was in front when EXTERNAL was last used, but only
 // after the startup check passed and while the start screen is still idle
 // (if the user already went somewhere, they're not interrupted).
 - (void)reopenLastFolder
@@ -7394,7 +7395,7 @@ static NSString *const kWQTroubleshootingFooter =
     if ([_availableVersion isEqualToString:version]) return;
     _availableVersion = version;
     UIButtonConfiguration *config = [UIButtonConfiguration tintedButtonConfiguration];
-    config.title = WQLocalizedFormat(@"WQ Files %@ is available", version);
+    config.title = WQLocalizedFormat(@"EXTERNAL %@ is available", version);
     config.image = [UIImage systemImageNamed:@"arrow.down.circle"];
     config.imagePadding = 8;
     config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
@@ -7467,7 +7468,7 @@ static NSString *const kWQTroubleshootingFooter =
     UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 128)];
     UILabel *by = [UILabel new];
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    by.text = WQLocalizedFormat(@"WQ Files %@ (%@) by kolbicz",
+    by.text = WQLocalizedFormat(@"EXTERNAL %@ (%@) by kolbicz",
                info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?");
     by.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     by.textColor = UIColor.secondaryLabelColor;
@@ -7535,7 +7536,7 @@ static NSString *const kWQTroubleshootingFooter =
         return [NSString stringWithFormat:@"%@\n\n%@",
                 WQLocalized(@"Allow Deleting: when off, nothing can be deleted: no Delete or swipe to delete in folders and backups, no Clear Data in Apps and no cleaning in the Cache Cleaner. Saving, moving and restoring still work.\n\nShow Item Counts: shows how many items each folder holds. Every subfolder has to be listed for this, which slows down folders with many subfolders, especially in other apps' data."),
                 [NSString stringWithFormat:@"%@\n\n%@", WQLocalized(@"Keep Data Before Restore: restoring an app or file backup first backs up what's there now, so a failed restore can be undone. When off, that backup is deleted once the restore succeeded."),
-                 [NSString stringWithFormat:@"%@\n\n%@\n\n%@", WQLocalized(@"Reopen Last Folder: WQ Files starts in the folder you were in. Check for Updates: twice a day WQ Files reads the public release list on GitHub and shows a note when a new version is out; nothing about your device is sent."),
+                 [NSString stringWithFormat:@"%@\n\n%@\n\n%@", WQLocalized(@"Reopen Last Folder: EXTERNAL starts in the folder you were in. Check for Updates: twice a day EXTERNAL reads the public release list on GitHub and shows a note when a new version is out; nothing about your device is sent."),
                   WQLocalized(@"Sharing Password: a fixed password for Wi-Fi Sharing instead of a new random one each time. It is kept in the keychain."),
                   [NSString stringWithFormat:@"%@\n\n%@\n\n%@", WQLocalized(kWQFolderSizesFooter), WQLocalized(kWQStoreIconsFooter), WQLocalized(kWQShortcutsFooter)]]]];
     return section == 1
@@ -7760,7 +7761,7 @@ static NSString *const kWQTroubleshootingFooter =
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = WQLocalizedNullable(@"WQ Files");
+    self.title = WQLocalizedNullable(@"EXTERNAL");
     self.navigationController.navigationBar.prefersLargeTitles = YES;
     self.tableView.tableHeaderView = wq_device_header(self.view.bounds.size.width);
 }
@@ -7820,15 +7821,15 @@ static NSString *const kWQTroubleshootingFooter =
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
 {
-    return !_running && section == 0 ? WQLocalized(@"WQ Files can't work properly here") : nil;
+    return !_running && section == 0 ? WQLocalized(@"EXTERNAL can't work properly here") : nil;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
     if (_running) return nil;
     if (section == 0)
-        return WQLocalized(@"WQ Files stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
-    return WQLocalized(@"Continue Anyway opens WQ Files as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
+        return WQLocalized(@"EXTERNAL stopped here instead of showing empty or wrong lists. A new iOS version can block its sandbox access; please send the Log with your device and iOS version.");
+    return WQLocalized(@"Continue Anyway opens EXTERNAL as it is: lists may be empty or wrong, and nothing should be restored or deleted based on them.");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -7901,7 +7902,7 @@ static NSString *const kWQTroubleshootingFooter =
 
 #pragma mark - App
 
-// iOS older than 26 (issue #58): the sandbox escape WQ Files is built on
+// iOS older than 26 (issue #58): the sandbox escape EXTERNAL is built on
 // (worse_query) doesn't exist there, so every folder is refused after a long
 // scan. Sideloading can install the app anyway, ignoring MinimumOSVersion;
 // this screen replaces the whole app and nothing is scanned or opened.
@@ -7937,7 +7938,7 @@ static BOOL wq_ios_supported(void)
     title.numberOfLines = 0;
 
     UILabel *body = [UILabel new];
-    body.text = WQLocalized(@"WQ Files needs iOS 26 or 27. The sandbox escape it uses only exists there, so on this version every folder stays closed.\n\nOn iOS 17 and 18, Cyanide can browse these folders.");
+    body.text = WQLocalized(@"EXTERNAL needs iOS 26 or 27. The sandbox escape it uses only exists there, so on this version every folder stays closed.\n\nOn iOS 17 and 18, Cyanide can browse these folders.");
     body.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     body.adjustsFontForContentSizeCategory = YES;
     body.textColor = UIColor.secondaryLabelColor;
@@ -7964,15 +7965,16 @@ static BOOL wq_ios_supported(void)
         [stack.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-8],
         [stack.centerYAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.centerYAnchor],
     ]];
-    wq_log(@"iOS %@ is not supported (WQ Files needs iOS 26 or 27); nothing is scanned", version);
+    wq_log(@"iOS %@ is not supported (EXTERNAL needs iOS 26 or 27); nothing is scanned", version);
 }
 
 @end
 
 static UIViewController *wq_make_root_view_controller(void)
 {
-    if (!wq_ios_supported()) wq_log(@"EXTERNAL login opened on an unsupported WQAccess iOS version");
-    return [WQExternalViewController new];
+    if (!wq_ios_supported()) return [WQUnsupportedViewController new];
+    if (wq_prism_enabled()) return [WQPrismTabController new];
+    return [[WQNavigationController alloc] initWithRootViewController:[WQRootViewController new]];
 }
 
 static UIViewController *wq_top_view_controller(void);
@@ -7992,6 +7994,7 @@ static UIViewController *wq_top_view_controller(void);
 #else
     UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
 #endif
+    // Login gate removido: abre diretamente no dashboard
     window.rootViewController = wq_make_root_view_controller();
     [window makeKeyAndVisible];
     self.window = window;
@@ -8010,11 +8013,18 @@ static UIViewController *wq_top_view_controller(void);
     self.window.tintColor = accent ? wq_theme_accent() : nil;
 }
 
-// The client build does not accept manual file imports; function payloads come from the server.
+// A .wqtheme or inspector .zip opened with EXTERNAL (share sheet, Files app).
 - (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)contexts
 {
-    (void)scene;
-    (void)contexts;
+    for (UIOpenURLContext *context in contexts) {
+        NSURL *url = context.URL;
+        if (!url.isFileURL) continue;
+        NSString *ext = url.pathExtension.lowercaseString;
+        if ([ext isEqualToString:@"wqtheme"])
+            dispatch_async(dispatch_get_main_queue(), ^{ wq_import_theme_url(wq_top_view_controller(), url); });
+        else if ([ext isEqualToString:@"zip"])   // a custom inspector (#45)
+            dispatch_async(dispatch_get_main_queue(), ^{ wq_install_inspector_url(wq_top_view_controller(), url); });
+    }
 }
 
 @end
@@ -8096,7 +8106,7 @@ static NSString *wq_count_text(int64_t n)
     text.textAlignment = NSTextAlignmentCenter;
     text.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     text.textColor = UIColor.secondaryLabelColor;
-    text.text = WQLocalizedNullable(@"iOS doesn't let WQ Files list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep WQ Files open. Switching to another app or locking the screen pauses the scan.");
+    text.text = WQLocalizedNullable(@"iOS doesn't let EXTERNAL list these folders directly, so it checks every file on this device once. This is only slow the first time: later scans only check new files.\n\nKeep EXTERNAL open. Switching to another app or locking the screen pauses the scan.");
     _bar = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     _status = [UILabel new];
     _status.font = [UIFont monospacedDigitSystemFontOfSize:[UIFont preferredFontForTextStyle:UIFontTextStyleBody].pointSize
@@ -8169,12 +8179,12 @@ static BOOL wq_confirm_full_scan(NSString *what, int64_t ids, double seconds)
     dispatch_async(dispatch_get_main_queue(), ^{
         UIViewController *top = wq_top_view_controller();
         if (!top) { dispatch_semaphore_signal(answered); return; }   // not in front: don't scan unasked
-        NSString *message = WQLocalizedFormat(@"To list %@, WQ Files has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep WQ Files open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
+        NSString *message = WQLocalizedFormat(@"To list %@, EXTERNAL has to check every file on this device once: %@ files, %@.\n\nThis is only needed the first time; later scans only check new files and take seconds.\n\nKeep EXTERNAL open while it scans.", what, wq_count_text(ids), wq_duration_text(seconds));
         UIAlertController *alert = wq_alert_controller(@"Scan all files?", message, UIAlertControllerStyleAlert);
         // The scan thread waits for exactly one answer. The alert can also go
         // away with no action (it was shown over a progress alert that got
         // dismissed, or never came up): that counts as Not Now, or the scan
-        // queue would wait until WQ Files is restarted.
+        // queue would wait until EXTERNAL is restarted.
         __block BOOL done = NO;   // main thread only
         void (^answer)(BOOL) = ^(BOOL yes) {
             if (done) return;
@@ -8283,7 +8293,7 @@ int main(int argc, char *argv[])
             if (want != [NSLocale characterDirectionForLanguage:launched])
                 UIView.appearance.semanticContentAttribute = want == NSLocaleLanguageDirectionRightToLeft
                     ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
-            wq_log(@"language: %@ picked in WQ Files; iOS launched the app in %@", used, launched);
+            wq_log(@"language: %@ picked in EXTERNAL; iOS launched the app in %@", used, launched);
         }
         return UIApplicationMain(argc, argv, nil, NSStringFromClass(WQAppDelegate.class));
     }

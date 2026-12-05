@@ -1,6 +1,6 @@
 //
 //  WQApps.m
-//  WQ Files app backup and restore manager
+//  EXTERNAL app backup and restore manager
 //  GPL-3.0-or-later.
 //
 
@@ -490,7 +490,7 @@ static NSString *wq_make_backup_from(NSString *bundleID, NSString *container, NS
     NSArray<NSString *> *top = wq_list(container, &listError);
     if (!top) {
         [fm removeItemAtPath:staging error:nil];
-        if (error) *error = WQLocalizedFormat(@"WQ Files has no access to the app's data right now (%@). Nothing was backed up; try again.",
+        if (error) *error = WQLocalizedFormat(@"EXTERNAL has no access to the app's data right now (%@). Nothing was backed up; try again.",
                                               listError ?: @"no token");
         return nil;
     }
@@ -695,7 +695,7 @@ static NSString *wq_shortcut_app_container(NSString *bundleID, BOOL extensions, 
         return nil;
     }
     if ([bundleID isEqualToString:NSBundle.mainBundle.bundleIdentifier]) {
-        if (error) *error = WQLocalized(@"WQ Files' own data can't be cleaned or backed up with this action.");
+        if (error) *error = WQLocalized(@"EXTERNAL' own data can't be cleaned or backed up with this action.");
         return nil;
     }
     if (!wq_display_names_loaded()) wq_load_display_names();
@@ -707,7 +707,7 @@ static NSString *wq_shortcut_app_container(NSString *bundleID, BOOL extensions, 
         BOOL extension = extensions && [path hasPrefix:@"/private/var/mobile/Containers/Data/PluginKitPlugin/"];
         if (!app && !extension) continue;
         if (![wq_bundle_id_for_container(path) isEqualToString:bundleID]) continue;
-        if ([[path stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never WQ Files itself
+        if ([[path stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never EXTERNAL itself
         // The database also remembers folders of earlier installs: the one
         // that still exists is the app's.
         if (wq_grant(path) && wq_stat(path, &st) && S_ISDIR(st.st_mode)) { found = path; break; }
@@ -724,6 +724,13 @@ static NSString *wq_shortcut_app_container(NSString *bundleID, BOOL extensions, 
     *inode = st.st_ino;
     // The folder's own identifier has to agree with the database.
     return wq_validate_container(found, bundleID, st.st_dev, st.st_ino, error) ? found : nil;
+}
+
+NSString *wq_app_data_container_for_bundle_id(NSString *bundleID, NSString **error)
+{
+    dev_t device = 0;
+    ino_t inode = 0;
+    return wq_shortcut_app_container(bundleID, NO, &device, &inode, error);
 }
 
 WQShortcutResult *wq_shortcut_clean_caches(NSString *bundleID)
@@ -836,7 +843,7 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
         self.navigationItem.prompt = WQLocalizedFormat(@"Last scanned %@ · Pull to refresh", date);
     }
     _busy = _scanning;
-    if (_scanTask.persistenceFailed) self.navigationItem.prompt = WQLocalized(@"Could not save scan state. Keep WQ Files open.");
+    if (_scanTask.persistenceFailed) self.navigationItem.prompt = WQLocalized(@"Could not save scan state. Keep EXTERNAL open.");
     if (!_scanning) [self.refreshControl endRefreshing];
     [self.tableView reloadData];
     NSMutableArray *buttons = [NSMutableArray arrayWithObject:[self sortButton]];
@@ -1130,7 +1137,7 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
             return a.bytes > b.bytes ? NSOrderedAscending : (a.bytes < b.bytes ? NSOrderedDescending : NSOrderedSame);
         }];
         NSString *note = nil;
-        if (!wq_app_group()) note = WQLocalized(@"WQ Files has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).");
+        if (!wq_app_group()) note = WQLocalized(@"EXTERNAL has no App Group, so it can't open other apps' folders. Re-sign it with a tool that keeps the App Group (see Signing in the README).");
         else if (!containers && wq_full_scan_was_declined()) note = WQLocalized(@"Apps aren't listed yet: this needs a scan of all files. Pull down to start it.");
         else if (!containers) note = WQLocalized(@"Container enumeration failed. See Log for the statfs/inode reason.");
         else if (!containers.count) note = WQLocalized(@"No app containers were found. Refresh, and check Log for the enumeration reason.");
@@ -1754,7 +1761,7 @@ static void wq_import_discard_copy(NSURL *url)
         dispatch_async(dispatch_get_main_queue(), ^{
             [self setBusy:NO status:nil];
             if (!groups.count) {
-                wq_alert(self, @"No App Groups", WQLocalizedFormat(@"WQ Files found no App Group folder for %@ that it can open.", app.name));
+                wq_alert(self, @"No App Groups", WQLocalizedFormat(@"EXTERNAL found no App Group folder for %@ that it can open.", app.name));
                 return;
             }
             UIAlertController *sheet = wq_alert_controller(WQLocalizedFormat(@"App Groups of %@", app.name),
@@ -1843,7 +1850,7 @@ static void wq_import_discard_copy(NSURL *url)
         dispatch_async(dispatch_get_main_queue(), ^{
             [self setBusy:NO status:nil];
             if (!group) {
-                wq_alert(self, @"App Group not found", WQLocalizedFormat(@"WQ Files can't find the App Group %@ on this device. A group backup can only be restored into the group: install an app that uses it, open it once, then try again.", groupID));
+                wq_alert(self, @"App Group not found", WQLocalizedFormat(@"EXTERNAL can't find the App Group %@ on this device. A group backup can only be restored into the group: install an app that uses it, open it once, then try again.", groupID));
             } else if (!group.backups.count) {
                 wq_alert(self, @"No backup", WQLocalizedFormat(@"There is no complete backup of %@ to restore.", groupID));
             } else {
@@ -1872,7 +1879,7 @@ static void wq_import_discard_copy(NSURL *url)
     WQAppItem *app = nil;
     for (WQAppItem *candidate in _apps) if ([candidate.bundleID isEqualToString:bid]) { app = candidate; break; }
     if (!app) {
-        wq_alert(self, @"App not found", WQLocalizedFormat(@"%@ isn't installed, or WQ Files can't reach its data. "
+        wq_alert(self, @"App not found", WQLocalizedFormat(@"%@ isn't installed, or EXTERNAL can't reach its data. "
                  "A backup can only be restored into the installed app: install it, open it once, then try again.", bid));
     } else if (!app.backups.count) {
         wq_alert(self, @"No backup", WQLocalizedFormat(@"There is no complete backup of %@ to restore.", app.name));
@@ -1909,7 +1916,7 @@ static void wq_import_discard_copy(NSURL *url)
 {
     NSString *path = backup[@"path"];
     NSString *warning = [backup[@"verified"] boolValue] ? @""
-        : WQLocalizedFormat(@"\n\nThis backup is unverified (%@). WQ Files will re-check its parts before changing anything.", backup[@"reason"] ?: WQLocalized(@"no typed manifest"));
+        : WQLocalizedFormat(@"\n\nThis backup is unverified (%@). EXTERNAL will re-check its parts before changing anything.", backup[@"reason"] ?: WQLocalized(@"no typed manifest"));
     NSString *body = app.isGroup ? [self groupRestoreBody:app label:wq_backup_label(backup) warning:warning]
         : wq_keep_before_restore()
         ? WQLocalizedFormat(@"Replaces the app's current Documents and Library with the backup from %@; tmp is left untouched. The current data is backed up first, and put back if anything fails. Close the app first: a running app can make the operation non-snapshot-consistent.%@", wq_backup_label(backup), warning)
@@ -1957,11 +1964,11 @@ static void wq_import_discard_copy(NSURL *url)
     NSString *what = [lines componentsJoinedByString:@"\n"];
     wq_log(@"restore %@: backup %@ was edited after it was made (%@)", app.bundleID, path.lastPathComponent,
            what.length ? what : parts);
-    NSString *body = WQLocalizedFormat(@"The files in %@ of this backup changed after WQ Files made it, for example because files from another backup were put in. Restore the backup as it is now? The app's current data is still backed up first.", parts);
+    NSString *body = WQLocalizedFormat(@"The files in %@ of this backup changed after EXTERNAL made it, for example because files from another backup were put in. Restore the backup as it is now? The app's current data is still backed up first.", parts);
     if (what.length) body = [body stringByAppendingFormat:@"\n\n%@", what];
     // Backups made before 0.9.31 have no file list, so there's nothing to name.
     if (lines.count < sorted.count)
-        body = [body stringByAppendingFormat:@"\n\n%@", WQLocalized(@"This backup was made before WQ Files 0.9.31, so it can't show which files changed. Newer backups list them here.")];
+        body = [body stringByAppendingFormat:@"\n\n%@", WQLocalized(@"This backup was made before EXTERNAL 0.9.31, so it can't show which files changed. Newer backups list them here.")];
     UIAlertController *alert = wq_alert_controller(@"Backup was edited", body, UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(WQLocalized(@"Cancel"), UIAlertActionStyleCancel, nil)];
     [alert addAction:wq_alert_action(WQLocalized(@"Restore Anyway"), UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
@@ -2383,7 +2390,7 @@ NSString *wq_recover_interrupted_restore(void)
         // Restoring nothing would empty the app's Documents and Library.
         // Older versions could save such an empty backup when access failed.
         *title = WQLocalized(@"Not restored");
-        *message = verified ? WQLocalized(@"This backup is empty (it was made while WQ Files had no access to the app). Restoring it would delete the app's data, so nothing was changed.")
+        *message = verified ? WQLocalized(@"This backup is empty (it was made while EXTERNAL had no access to the app). Restoring it would delete the app's data, so nothing was changed.")
                             : WQLocalized(@"The legacy backup is empty. Nothing was changed.");
         return;
     }

@@ -1,6 +1,6 @@
 //
 //  WQMediaStream.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQMediaStream.h"

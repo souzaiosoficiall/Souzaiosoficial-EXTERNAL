@@ -1,6 +1,6 @@
 //
 //  WQLocalization.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQLocalization.h"

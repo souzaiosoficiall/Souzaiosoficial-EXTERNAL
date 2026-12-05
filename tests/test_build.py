@@ -85,7 +85,6 @@ if [ "$1" = "actool" ]; then
     test -n "$compile" && test -n "$partial"
     test -f "$2/AppIcon.appiconset/AppIcon1024-dark.png"
     test -f "$2/AppIcon.appiconset/AppIcon1024-tinted.png"
-    test -f "$2/LoginBackground.imageset/login-background.png"
     printf 'fixture catalog\n' > "$compile/Assets.car"
     printf 'fixture icon\n' > "$compile/AppIcon60x60@2x.png"
     cat > "$partial" <<'PLIST'
@@ -178,7 +177,6 @@ class StagedBuildTests(unittest.TestCase):
         environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
         environment["FAKE_SDK"] = str(fake_sdk)
         environment["WQ_SKIP_PREFLIGHT"] = "1"
-        environment.pop("EXTERNAL_UNSIGNED_IPA", None)
         return environment
 
     def test_default_output_stays_in_project(self):
@@ -191,18 +189,15 @@ class StagedBuildTests(unittest.TestCase):
             (project / "icons").mkdir()
             for name in ("AppIcon1024.png", "AppIcon1024-dark.png", "AppIcon1024-tinted.png"):
                 (project / "icons" / name).write_bytes(b"fixture icon")
-            shutil.copytree(ROOT / "Assets.xcassets" / "LoginBackground.imageset",
-                            project / "Assets.xcassets" / "LoginBackground.imageset")
             environment = self._fake_environment(root)
             environment.pop("WQFILES_FINAL_IPA", None)
-            environment.pop("EXTERNAL_FINAL_IPA", None)
             result = subprocess.run(
                 [str(project / "build.sh")], cwd=project, env=environment,
                 text=True, capture_output=True, check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertTrue((project / "EXTERNAL-Allan-IOS.ipa").is_file())
-            self.assertFalse((root / "EXTERNAL-Allan-IOS.ipa").exists())
+            self.assertTrue((project / "WQFiles.ipa").is_file())
+            self.assertFalse((root / "WQFiles.ipa").exists())
 
     def _project_copy(self, root: Path, runner: str | None, executable: bool = True) -> Path:
         project = root / "project"
@@ -212,8 +207,6 @@ class StagedBuildTests(unittest.TestCase):
         (project / "icons").mkdir()
         for name in ("AppIcon1024.png", "AppIcon1024-dark.png", "AppIcon1024-tinted.png"):
             (project / "icons" / name).write_bytes(b"fixture icon")
-        shutil.copytree(ROOT / "Assets.xcassets" / "LoginBackground.imageset",
-                        project / "Assets.xcassets" / "LoginBackground.imageset")
         (project / "tests").mkdir()
         if runner is not None:
             path = project / "tests" / "run_all_tests.sh"
@@ -246,25 +239,25 @@ class StagedBuildTests(unittest.TestCase):
         result, project, marker = self._run_preflight_case(None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("preflight runner missing", result.stderr)
-        self.assertFalse((project / "EXTERNAL-Allan-IOS.ipa").exists())
+        self.assertFalse((project / "WQFiles.ipa").exists())
 
     def test_non_executable_preflight_runner_still_runs(self):
         result, project, marker = self._run_preflight_case(self.MARKER_RUNNER, executable=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(marker.exists(), "non-executable runner was skipped")
-        self.assertTrue((project / "EXTERNAL-Allan-IOS.ipa").is_file())
+        self.assertTrue((project / "WQFiles.ipa").is_file())
 
     def test_executable_preflight_runner_runs(self):
         result, project, marker = self._run_preflight_case(self.MARKER_RUNNER)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(marker.exists())
-        self.assertTrue((project / "EXTERNAL-Allan-IOS.ipa").is_file())
+        self.assertTrue((project / "WQFiles.ipa").is_file())
 
     def test_failing_preflight_runner_blocks_build(self):
         result, project, marker = self._run_preflight_case('#!/usr/bin/env bash\nexit 3\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("preflight failed", result.stderr)
-        self.assertFalse((project / "EXTERNAL-Allan-IOS.ipa").exists())
+        self.assertFalse((project / "WQFiles.ipa").exists())
 
     def test_explicit_skip_bypasses_preflight_with_warning(self):
         for runner in (None, self.MARKER_RUNNER):
@@ -273,7 +266,7 @@ class StagedBuildTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse(marker.exists())
                 self.assertIn("preflight SKIPPED", result.stderr)
-                self.assertTrue((project / "EXTERNAL-Allan-IOS.ipa").is_file())
+                self.assertTrue((project / "WQFiles.ipa").is_file())
 
     def test_compiles_for_the_info_plist_minimum_os(self):
         # Executable policy check: the deployment target build.sh actually
@@ -324,28 +317,6 @@ class StagedBuildTests(unittest.TestCase):
                 info = plistlib.loads(archive.read("Payload/WQFiles.app/Info.plist"))
                 self.assertEqual(info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"], "AppIcon")
                 self.assertNotIn("CFBundleIcons~ipad", info)
-
-    def test_unsigned_build_publishes_unsigned_ipa(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            final = root / "release" / "EXTERNAL-Allan-IOS.ipa"
-            final.parent.mkdir()
-            environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
-            environment["EXTERNAL_UNSIGNED_IPA"] = "1"
-            result = subprocess.run(
-                [str(BUILD)], cwd=ROOT, env=environment,
-                text=True, capture_output=True, check=False,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("unsigned IPA", result.stdout)
-            with zipfile.ZipFile(final) as archive:
-                names = archive.namelist()
-                self.assertIsNone(archive.testzip())
-                self.assertIn("Payload/WQFiles.app/WQFiles", names)
-                self.assertFalse(any("/_CodeSignature/" in name for name in names))
-                self.assertFalse(any(name.endswith("/embedded.mobileprovision") for name in names))
-                self.assertFalse(any(name.endswith("/.fake-entitlements.plist") for name in names))
 
     def test_zip_failure_preserves_existing_final_ipa_and_cleans_siblings(self):
         with tempfile.TemporaryDirectory() as directory:

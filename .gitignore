@@ -1,53 +1,9 @@
-# Build output and temporary test data
 build/
-DerivedData/
 *.ipa
-*.xcarchive/
-*.dSYM/
-*.dSYM.zip
-*.app/
-*.appex/
-*.o
-*.swiftmodule
-*.swiftdoc
-*.ipa.tmp
-.work/
-tests/.build/
-outputs/
-
-# Xcode / macOS
 .DS_Store
-xcuserdata/
-*.xcuserstate
-*.xccheckout
-*.moved-aside
-
-# Local secrets and signing material (never commit certificates/profiles)
-.env
-.env.*
-!.env.example
-*.p12
-*.pfx
-*.mobileprovision
-*.provisionprofile
-*.cer
-*.p8
-*.pem
-*.key
-*.privatekey
-.secrets/
-secrets/
-
-# CocoaPods / Bundler / Fastlane local state, if added later
-Pods/
-.bundle/
-vendor/bundle/
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/readme.md
-fastlane/.env
-
-# Python / project tooling
+tests/.build/
 __pycache__/
 *.py[cod]
+.work/
 .manus/
+outputs/

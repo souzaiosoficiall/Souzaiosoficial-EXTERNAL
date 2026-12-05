@@ -1,6 +1,6 @@
 //
 //  WQAccess.m
-//  WQ Files
+//  EXTERNAL
 //
 //  Sandbox extension technique: worse_query by Taj C (forcequit),
 //  https://github.com/forcequitOS/worse_query, GPL-3.0-or-later.
@@ -416,7 +416,7 @@ static void wq_log_recovery_failure(NSString *libraryPath, int error, NSString *
         last = line;
         repeats = 0;
     }
-    wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside WQ Files is refused until this is repaired: Settings → Reset Access Cache.", line);
+    wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside EXTERNAL is refused until this is repaired: Settings → Reset Access Cache.", line);
 }
 
 static int64_t wq_query(NSString *target, BOOL altFlags)
@@ -694,7 +694,7 @@ BOOL wq_is_backup_storage_path(NSString *path)
     return NO;
 }
 
-// A folder that holds backup storage (WQ Files' own Documents, its
+// A folder that holds backup storage (EXTERNAL' own Documents, its
 // container): renaming or moving it would take Backups and Recently Deleted
 // out of the app's reach and out of their protection.
 static BOOL wq_holds_backup_storage(NSString *path)
@@ -1500,7 +1500,7 @@ NSString *wq_permission_hint(NSString *path, BOOL forWriting)
     uid_t me = getuid();
     if (wq_stat_allows(&st, forWriting ? 2 : 4)) return nil;   // w / r
     NSString *owner = st.st_uid == 0 ? @"root" : [NSString stringWithFormat:@"uid %d", (int)st.st_uid];
-    return WQLocalizedFormat(@"This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file.",
+    return WQLocalizedFormat(@"This file belongs to %@ (mode %o) and only its owner may %@ it. EXTERNAL reaches the folder, but runs as mobile (uid %d), so no app can %@ this file.",
             owner, st.st_mode & 07777, forWriting ? WQLocalized(@"change") : WQLocalized(@"read"), (int)me, forWriting ? WQLocalized(@"change") : WQLocalized(@"open"));
 }
 
@@ -2954,7 +2954,7 @@ static BOOL wq_fsgetpath_sees_others(fsid_t fsid, int64_t maxInode, double *idsP
             [areas addObject:wq_sample_area(path)];
         }
     }
-    wq_log(@"scan: fsgetpath sample: %lu of %lu ids resolve, %lu outside WQ Files (ids up to %lld, %.1f s)",
+    wq_log(@"scan: fsgetpath sample: %lu of %lu ids resolve, %lu outside EXTERNAL (ids up to %lld, %.1f s)",
            (unsigned long)resolved, (unsigned long)sampled, (unsigned long)foreign, (long long)maxInode,
            CFAbsoluteTimeGetCurrent() - started);
     if (areas.count) {
@@ -3296,12 +3296,12 @@ inodeScan:;
     if (cache && ![known[0] count]) {
         wq_log(@"scan: none of the remembered app containers resolve anymore (%lu dropped); checking whether ids still resolve", (unsigned long)dropped);
         if (!wq_fsgetpath_sees_others(fsid, maxInode, &sampleRate)) {
-            wq_log(@"scan: on this iOS version fsgetpath only resolves WQ Files' own files, so containers can't be found by scanning");
+            wq_log(@"scan: on this iOS version fsgetpath only resolves EXTERNAL' own files, so containers can't be found by scanning");
             return nil;
         }
     }
     if (!cache && !wq_fsgetpath_sees_others(fsid, maxInode, &sampleRate)) {
-        wq_log(@"scan: on this iOS version fsgetpath only resolves WQ Files' own files, so containers can't be found by scanning");
+        wq_log(@"scan: on this iOS version fsgetpath only resolves EXTERNAL' own files, so containers can't be found by scanning");
         return nil;
     }
     WQScanCancellation *stop = nil;

@@ -1,6 +1,6 @@
 //
 //  WQShortcuts.m
-//  WQ Files
+//  EXTERNAL
 //
 //  GPL-3.0-or-later.
 //
@@ -46,9 +46,9 @@ static WQShortcutResult *wq_shortcut_done(NSString *path)
 WQShortcutResult *wq_shortcut_refusal(BOOL deleting)
 {
     if (!wq_shortcuts_may_change())
-        return wq_shortcut_failure(WQLocalized(@"Shortcuts may not change files. Turn on Allow Shortcuts to Change Files in the settings of WQ Files."));
+        return wq_shortcut_failure(WQLocalized(@"Shortcuts may not change files. Turn on Allow Shortcuts to Change Files in the settings of EXTERNAL."));
     if (deleting && !wq_deleting_allowed())
-        return wq_shortcut_failure(WQLocalized(@"Turn on Allow Deleting on the start screen of WQ Files to delete, clear or clean."));
+        return wq_shortcut_failure(WQLocalized(@"Turn on Allow Deleting on the start screen of EXTERNAL to delete, clear or clean."));
     return nil;
 }
 
@@ -103,7 +103,7 @@ WQShortcutResult *wq_shortcut_perform(NSString *what, WQShortcutGate gate, WQSho
         if (gate != WQShortcutGateRead) {
             result = wq_shortcut_refusal(gate == WQShortcutGateDelete);
             if (!result && CFAbsoluteTimeGetCurrent() - queued > kWQShortcutMaxWait)
-                result = wq_shortcut_failure(WQLocalized(@"WQ Files was busy for too long, so the action was not run. Try again."));
+                result = wq_shortcut_failure(WQLocalized(@"EXTERNAL was busy for too long, so the action was not run. Try again."));
             if (result) return;
         }
         result = work();
@@ -118,7 +118,7 @@ static WQShortcutResult *wq_shortcut_bad_name(void)
 }
 
 // Get File copies of this process that Shortcuts has long finished with
-// (an automation can ask for many large files without WQ Files ever being
+// (an automation can ask for many large files without EXTERNAL ever being
 // relaunched, and the launch sweep only runs then).
 static void wq_shortcut_sweep_exports(void)
 {
@@ -162,7 +162,7 @@ WQShortcutResult *wq_shortcut_export(NSString *pathText)
     return wq_shortcut_perform([@"get " stringByAppendingString:path], WQShortcutGateRead, ^WQShortcutResult *{
         struct stat st;
         if (!wq_stat(path, &st)) return wq_shortcut_failure(WQLocalized(@"Not found."));
-        if (!S_ISREG(st.st_mode)) return wq_shortcut_failure(WQLocalized(@"WQ Files can't open this file."));
+        if (!S_ISREG(st.st_mode)) return wq_shortcut_failure(WQLocalized(@"EXTERNAL can't open this file."));
         // Earlier copies go after ten minutes; what a quit leaves is swept at
         // launch once it is an hour old (wq_share_sweep_stale_exports).
         wq_shortcut_sweep_exports();
@@ -253,7 +253,7 @@ WQShortcutResult *wq_shortcut_save(NSString *localFile, NSString *folderText, NS
         struct stat st;
         NSString *error = nil;
         if (replace && wq_stat(wanted, &st)) {
-            if (!S_ISREG(st.st_mode)) return wq_shortcut_failure(WQLocalized(@"WQ Files can't open this file."));
+            if (!S_ISREG(st.st_mode)) return wq_shortcut_failure(WQLocalized(@"EXTERNAL can't open this file."));
             // The file from before is kept in Backups first, as when the app replaces one.
             return wq_write_from_file(wanted, localFile, &error) ? wq_shortcut_done(wanted) : wq_shortcut_failure(error);
         }

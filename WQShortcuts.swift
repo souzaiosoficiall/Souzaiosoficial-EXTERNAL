@@ -1,6 +1,6 @@
 //
 //  WQShortcuts.swift
-//  WQ Files
+//  EXTERNAL
 //
 //  The Shortcuts actions. App Intents exist in Swift only, so this is the one
 //  Swift file of the app: it declares the actions and their parameters and
@@ -72,7 +72,7 @@ struct WQGetFileIntent: AppIntent {
 struct WQSaveFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Save File"
     static let description = IntentDescription(
-        "Saves a file into a folder of any app's container. Without Replace, a file of the same name is kept and the new one gets a number. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Saves a file into a folder of any app's container. Without Replace, a file of the same name is kept and the new one gets a number. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -85,7 +85,7 @@ struct WQSaveFileIntent: AppIntent {
     @Parameter(title: "Name", description: "Leave empty to keep the file's name.")
     var name: String?
 
-    @Parameter(title: "Replace Existing", description: "The file from before is kept in WQ Files' Backups.", default: false)
+    @Parameter(title: "Replace Existing", description: "The file from before is kept in EXTERNAL' Backups.", default: false)
     var replace: Bool
 
     static var parameterSummary: some ParameterSummary {
@@ -97,7 +97,7 @@ struct WQSaveFileIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let wanted = (name?.isEmpty == false ? name! : file.filename)
-        // The shortcut's file as a file of WQ Files' own first (swept at launch).
+        // The shortcut's file as a file of EXTERNAL' own first (swept at launch).
         let staging = FileManager.default.temporaryDirectory.appendingPathComponent("wq-import-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: staging) }
@@ -112,7 +112,7 @@ struct WQSaveFileIntent: AppIntent {
 struct WQCopyIntent: AppIntent {
     static let title: LocalizedStringResource = "Copy File or Folder"
     static let description = IntentDescription(
-        "Copies a file or folder into another folder, also between apps. A name that is taken is kept and the copy gets a number. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Copies a file or folder into another folder, also between apps. A name that is taken is kept and the copy gets a number. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -134,7 +134,7 @@ struct WQCopyIntent: AppIntent {
 struct WQMoveIntent: AppIntent {
     static let title: LocalizedStringResource = "Move File or Folder"
     static let description = IntentDescription(
-        "Moves a file or folder into another folder. Nothing is replaced: if the name is taken there, the move is refused. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Moves a file or folder into another folder. Nothing is replaced: if the name is taken there, the move is refused. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -156,7 +156,7 @@ struct WQMoveIntent: AppIntent {
 struct WQRenameIntent: AppIntent {
     static let title: LocalizedStringResource = "Rename File or Folder"
     static let description = IntentDescription(
-        "Gives a file or folder a new name. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Gives a file or folder a new name. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -178,7 +178,7 @@ struct WQRenameIntent: AppIntent {
 struct WQNewFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "New Folder"
     static let description = IntentDescription(
-        "Makes a folder inside a folder. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Makes a folder inside a folder. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -200,7 +200,7 @@ struct WQNewFolderIntent: AppIntent {
 struct WQDeleteIntent: AppIntent {
     static let title: LocalizedStringResource = "Delete File or Folder"
     static let description = IntentDescription(
-        "Deletes a file or a folder with everything in it. Files are kept in WQ Files' Recently Deleted first. Needs Allow Shortcuts to Change Files and Allow Deleting in WQ Files.",
+        "Deletes a file or a folder with everything in it. Files are kept in EXTERNAL' Recently Deleted first. Needs Allow Shortcuts to Change Files and Allow Deleting in EXTERNAL.",
         categoryName: "Files")
     static let openAppWhenRun = false
 
@@ -219,7 +219,7 @@ struct WQDeleteIntent: AppIntent {
 struct WQCleanCachesIntent: AppIntent {
     static let title: LocalizedStringResource = "Clean App Caches"
     static let description = IntentDescription(
-        "Clears Library/Caches and tmp of one app, like the Cache Cleaner, and gives the number of bytes freed. Needs Allow Shortcuts to Change Files and Allow Deleting in WQ Files.",
+        "Clears Library/Caches and tmp of one app, like the Cache Cleaner, and gives the number of bytes freed. Needs Allow Shortcuts to Change Files and Allow Deleting in EXTERNAL.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -238,7 +238,7 @@ struct WQCleanCachesIntent: AppIntent {
 struct WQBackUpAppIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up App Data"
     static let description = IntentDescription(
-        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Restoring stays in WQ Files. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Restoring stays in EXTERNAL. Needs Allow Shortcuts to Change Files in EXTERNAL' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 

@@ -1,6 +1,6 @@
 //
 //  WQWebServer.m
-//  WQ Files
+//  EXTERNAL
 //
 //  One request per connection (Connection: close), GET, HEAD and PUT, HTTP
 //  Basic auth on every request. Routes:
@@ -373,8 +373,8 @@ static BOOL WQWebSend(int fd, const void *bytes, size_t length)
     if (![self authorized:headers[@"authorization"]]) {
         if (headers[@"authorization"]) usleep(800000);   // slows down guessing
         [self respond:fd status:401 type:@"text/plain; charset=utf-8"
-                 body:[WQLocalized(@"WQ Files: password required.") dataUsingEncoding:NSUTF8StringEncoding]
-                 head:isHead extra:@{@"WWW-Authenticate": @"Basic realm=\"WQ Files\", charset=\"UTF-8\""}];
+                 body:[WQLocalized(@"EXTERNAL: password required.") dataUsingEncoding:NSUTF8StringEncoding]
+                 head:isHead extra:@{@"WWW-Authenticate": @"Basic realm=\"EXTERNAL\", charset=\"UTF-8\""}];
         return;
     }
     if ([method isEqualToString:@"PUT"]) {
@@ -630,7 +630,7 @@ static NSString *WQWebDisposition(NSString *kind, NSString *name)
     struct stat st;
     if (file < 0 || fstat(file, &st) != 0 || !S_ISREG(st.st_mode)) {
         if (file >= 0) close(file);
-        [self respondError:fd status:403 message:WQLocalized(@"WQ Files can't open this file.") head:head];
+        [self respondError:fd status:403 message:WQLocalized(@"EXTERNAL can't open this file.") head:head];
         return;
     }
     unsigned long long size = (unsigned long long)st.st_size, start = 0, last = size ? size - 1 : 0;
@@ -944,8 +944,8 @@ static NSString *WQWebTone(WQWebItem *item)
     return [NSString stringWithFormat:
         @"<!doctype html><html lang=\"%@\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex\">"
-        "<title>%@ · WQ Files</title><style>%@</style></head><body%@><div class=\"wrap\">"
-        "<div class=\"top\"><div class=\"brand\">WQ FILES · %@</div></div>%@</div>%@</body></html>",
+        "<title>%@ · EXTERNAL</title><style>%@</style></head><body%@><div class=\"wrap\">"
+        "<div class=\"top\"><div class=\"brand\">EXTERNAL · %@</div></div>%@</div>%@</body></html>",
         WQWebHTMLEscape(NSLocale.preferredLanguages.firstObject ?: @"en"), WQWebHTMLEscape(title), [self styleSheet], attributes,
         WQWebHTMLEscape(WQLocalized(self.allowUploads ? @"Uploads on" : @"Read-only").uppercaseString), body, script];
 }
@@ -988,7 +988,7 @@ static NSString *WQWebTone(WQWebItem *item)
     }
     [body appendString:@"<div class=\"list\">"];
     if (!items) {
-        [body appendFormat:@"<div class=\"empty\">%@</div>", WQWebHTMLEscape(WQLocalized(@"WQ Files can't open this folder."))];
+        [body appendFormat:@"<div class=\"empty\">%@</div>", WQWebHTMLEscape(WQLocalized(@"EXTERNAL can't open this folder."))];
     } else if (!items.count) {
         [body appendFormat:@"<div class=\"empty\">%@</div>", WQWebHTMLEscape(WQLocalized(@"This folder is empty."))];
     }
@@ -1095,7 +1095,7 @@ static NSString *WQWebTone(WQWebItem *item)
 {
     if (!_server.running) return;
     [self stopSharing];
-    _problem = WQLocalized(@"Sharing stopped because WQ Files went to the background.");
+    _problem = WQLocalized(@"Sharing stopped because EXTERNAL went to the background.");
     [self.tableView reloadData];
 }
 
@@ -1171,7 +1171,7 @@ static NSString *WQWebTone(WQWebItem *item)
 {
     if (section != 2) return nil;
     NSString *text = [NSString stringWithFormat:@"%@ %@",
-        WQLocalized(@"Open the address in a browser on a computer or phone on the same Wi-Fi and sign in with the user and password. Files can be opened and downloaded. Sharing stops when you close this screen or leave WQ Files."),
+        WQLocalized(@"Open the address in a browser on a computer or phone on the same Wi-Fi and sign in with the user and password. Files can be opened and downloaded. Sharing stops when you close this screen or leave EXTERNAL."),
         WQLocalized(wq_sharing_password() ? @"The password is the one set in Settings → Sharing Password."
                                           : @"The password changes each time; set a fixed one in Settings → Sharing Password.")];
     text = [text stringByAppendingFormat:@"\n\n%@", WQLocalized(@"The connection is not encrypted: others on the same network can read the password and the files. Share only on a network you trust.")];

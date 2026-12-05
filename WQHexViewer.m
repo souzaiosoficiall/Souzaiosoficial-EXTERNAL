@@ -1,6 +1,6 @@
 //
 //  WQHexViewer.m
-//  WQ Files
+//  EXTERNAL
 //
 //  GPL-3.0-or-later.
 //

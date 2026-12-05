@@ -1,6 +1,6 @@
 //
 //  WQTrash.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQSQLiteSave.h"

@@ -1,6 +1,6 @@
 //
 //  WQHealth.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQHealth.h"
@@ -50,7 +50,7 @@ WQHealthState wq_health_names_state(BOOL namesLoaded, BOOL knownName, NSUInteger
     return WQHealthOK;
 }
 
-// Up to `count` folders spread over the list, not WQ Files' own.
+// Up to `count` folders spread over the list, not EXTERNAL' own.
 static NSArray<NSString *> *wq_health_sample(NSArray<NSString *> *containers, NSString *home, NSUInteger count)
 {
     NSMutableArray *others = [NSMutableArray new];
@@ -91,7 +91,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     if (stage) stage(WQLocalized(@"Checking the App Group…"));
     NSString *group = wq_app_group();
     [checks addObject:wq_check(@"App Group", group ? WQHealthOK : WQHealthFailed,
-        group ?: WQLocalized(@"Missing: the tool that signed WQ Files removed it. Re-install with AltStore, SideStore or Impactor.")) ];
+        group ?: WQLocalized(@"Missing: the tool that signed EXTERNAL removed it. Re-install with AltStore, SideStore or Impactor.")) ];
 
     // 2. Other apps' folders.
     if (stage) stage(WQLocalized(@"Finding other apps' folders…"));
@@ -105,7 +105,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     else if (!containers)
         folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"They can't be found on this device (see Log for the reason)."));
     else if (!sample.count)
-        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalizedFormat(@"Only WQ Files' own folder was found (%lu in total).", (unsigned long)containers.count));
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalizedFormat(@"Only EXTERNAL' own folder was found (%lu in total).", (unsigned long)containers.count));
     else
         folders = wq_check(@"Other apps' folders", WQHealthOK, WQLocalizedFormat(@"%lu found.", (unsigned long)containers.count));
     [checks addObject:folders];
@@ -129,9 +129,9 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
         // On a supported iOS the technique works; a failure there is local
         // (access cache, another app in the same App Group), not "iOS".
         : access == WQHealthFailed && patched
-            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened. Apple patched worse_query, the sandbox escape WQ Files is built on, in iOS 27.3 beta 2, so it can't work on this build (%@). It works up to iOS 27.3 beta 1 and on iOS 26.", (unsigned long)sample.count, build)
+            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened. Apple patched worse_query, the sandbox escape EXTERNAL is built on, in iOS 27.3 beta 2, so it can't work on this build (%@). It works up to iOS 27.3 beta 1 and on iOS 26.", (unsigned long)sample.count, build)
         : access == WQHealthFailed && (os.majorVersion == 26 || os.majorVersion == 27)
-            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened, even after repairing the access cache. Another app that shares WQ Files' App Group (for example in LiveContainer) can get in the way: close it, then tap Reset Access Cache and Try Again. If it stays like this, send the Log.", (unsigned long)sample.count)
+            ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened, even after repairing the access cache. Another app that shares EXTERNAL' App Group (for example in LiveContainer) can get in the way: close it, then tap Reset Access Cache and Try Again. If it stays like this, send the Log.", (unsigned long)sample.count)
         : access == WQHealthFailed ? WQLocalizedFormat(@"None of %lu sampled app folders could be opened: the sandbox escape doesn't work on iOS %@.", (unsigned long)sample.count, osText)
         : WQLocalizedFormat(@"%lu of %lu sampled app folders open.", (unsigned long)opened, (unsigned long)sample.count))];
 
@@ -166,7 +166,7 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     [checks addObject:wq_check(@"iOS version", tested ? WQHealthOK : WQHealthWarning,
         tested ? osText
         : patched ? WQLocalizedFormat(@"iOS %@ (%@): Apple patched worse_query in iOS 27.3 beta 2. Folders that still open here may stop opening.", osText, build)
-        : WQLocalizedFormat(@"iOS %@ hasn't been tested with this version of WQ Files.", osText))];
+        : WQLocalizedFormat(@"iOS %@ hasn't been tested with this version of EXTERNAL.", osText))];
 
     NSMutableArray *summary = [NSMutableArray new];
     for (WQHealthCheck *c in checks) [summary addObject:[NSString stringWithFormat:@"%@=%@", c.key,

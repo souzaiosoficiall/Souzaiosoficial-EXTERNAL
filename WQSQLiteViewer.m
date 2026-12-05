@@ -1,6 +1,6 @@
 //
 //  WQSQLiteViewer.m
-//  WQ Files
+//  EXTERNAL
 //
 //  SQLite viewer and editor. The database and its -wal file are copied into a
 //  private temporary folder first (a -shm file is rebuilt by SQLite there),
@@ -763,7 +763,7 @@ static BOOL wq_sqlite_bind_typed(sqlite3_stmt *stmt, int index, NSString *text, 
         [_textView.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:8],
         [_textView.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-8],
     ]];
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Run") style:wq_primary_button_style()
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Run") style:UIBarButtonItemStyleProminent
                                                                              target:self action:@selector(run)];
     [_textView becomeFirstResponder];
 }
@@ -1011,7 +1011,7 @@ static int wq_sqlite_edit_authorizer(void *__unused context, int action, const c
     sql.enabled = _snapshot != nil && !_saving;
     NSMutableArray *items = [NSMutableArray new];
     if (_snapshot.editing) {
-        UIBarButtonItem *save = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Save") style:wq_primary_button_style()
+        UIBarButtonItem *save = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Save") style:UIBarButtonItemStyleProminent
                                                                 target:self action:@selector(confirmSave)];
         save.enabled = _snapshot.dirty && !_saving;
         [items addObject:save];
@@ -1033,7 +1033,7 @@ static int wq_sqlite_edit_authorizer(void *__unused context, int action, const c
         return;
     }
     UIAlertController *alert = wq_alert_controller(@"Edit database",
-        @"You change WQ Files' copy: edit a value by tapping it in a row, delete rows by swiping, or run SQL. Nothing reaches the app until you tap Save.\n\nBefore saving, force-quit the app (swipe it away in the app switcher): saving while it runs can corrupt its data. The previous database is kept in Backups.",
+        @"You change EXTERNAL' copy: edit a value by tapping it in a row, delete rows by swiping, or run SQL. Nothing reaches the app until you tap Save.\n\nBefore saving, force-quit the app (swipe it away in the app switcher): saving while it runs can corrupt its data. The previous database is kept in Backups.",
         UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     [alert addAction:wq_alert_action(@"Edit", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
@@ -1171,7 +1171,7 @@ static int wq_sqlite_edit_authorizer(void *__unused context, int action, const c
 {
     if (!_snapshot) return nil;
     if (_snapshot.editing)
-        return WQLocalized(@"Editing WQ Files' copy: tap a value in a row to change it, swipe a row to delete it, or use SQL. Save writes the copy to the app; force-quit the app first.");
+        return WQLocalized(@"Editing EXTERNAL' copy: tap a value in a row to change it, swipe a row to delete it, or use SQL. Save writes the copy to the app; force-quit the app first.");
     NSString *wal = _snapshot.copiedWAL ? WQLocalized(@" and its -wal file") : @"";
     return WQLocalizedFormat(@"Read-only. This is a copy of the database%@ made when it was opened; the app's own file is not changed. Close the app first for an up-to-date copy.", wal);
 }

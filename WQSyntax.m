@@ -1,6 +1,6 @@
 //
 //  WQSyntax.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQSyntax.h"

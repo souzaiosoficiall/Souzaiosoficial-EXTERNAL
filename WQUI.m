@@ -1,6 +1,6 @@
 //
 //  WQUI.m
-//  WQ Files shared UI helpers
+//  EXTERNAL shared UI helpers
 //  GPL-3.0-or-later.
 //
 
@@ -38,16 +38,16 @@ NSString *wq_device_line(void)
                     : [NSString stringWithFormat:@"%@ · iOS %@", model, ver];
 }
 
-// "WQ Files 0.9.4 (66)": in the strip, so screenshots show the version.
+// "EXTERNAL 0.9.4 (66)": in the strip, so screenshots show the version.
 NSString *wq_app_version_line(void)
 {
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
-    return [NSString stringWithFormat:@"WQ Files %@ (%@)", info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?"];
+    return [NSString stringWithFormat:@"EXTERNAL %@ (%@)", info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?"];
 }
 
 const CGFloat kWQDeviceStripHeight = 46;
 
-// A small centered strip with the WQ Files version and the device/iOS line,
+// A small centered strip with the EXTERNAL version and the device/iOS line,
 // for a table header.
 UIView *wq_device_header(CGFloat width)
 {
@@ -734,7 +734,7 @@ BOOL wq_refuse_if_deleting_off(UIViewController *host)
 {
     if (wq_deleting_allowed()) return NO;
     UIAlertController *alert = wq_alert_controller(@"Deleting is turned off",
-        @"Turn on Allow Deleting on the start screen of WQ Files to delete, clear or clean.", UIAlertControllerStyleAlert);
+        @"Turn on Allow Deleting on the start screen of EXTERNAL to delete, clear or clean.", UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"OK", UIAlertActionStyleDefault, nil)];
     [host presentViewController:alert animated:YES completion:nil];
     return YES;

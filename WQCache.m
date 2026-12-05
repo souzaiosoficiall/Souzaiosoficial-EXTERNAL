@@ -1,6 +1,6 @@
 //
 //  WQCache.m
-//  WQ Files cache cleaner
+//  EXTERNAL cache cleaner
 //  GPL-3.0-or-later.
 //
 
@@ -598,7 +598,7 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
         NSString *date = [NSDateFormatter localizedStringFromDate:_scanTask.finishedAt dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle];
         self.navigationItem.prompt = WQLocalizedFormat(@"Last scanned %@ · Pull to refresh", date);
     }
-    if (_scanTask.persistenceFailed) self.navigationItem.prompt = WQLocalized(@"Could not save scan state. Keep WQ Files open.");
+    if (_scanTask.persistenceFailed) self.navigationItem.prompt = WQLocalized(@"Could not save scan state. Keep EXTERNAL open.");
     if (!_scanning) [self.refreshControl endRefreshing];
     [self.tableView reloadData];
     [self updateButtons];
@@ -993,7 +993,7 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
             wq_log(@"cache scan: Crash Logs path check failed: %@", WQCacheCrashPathProblem(crashPath));
         // The folder must also open for reading. On iOS 27.0.1 worse_query
         // doesn't reach mobile's Library/Logs (EPERM even with a token): then
-        // WQ Files can neither measure nor clean it, and the section is left
+        // EXTERNAL can neither measure nor clean it, and the section is left
         // out instead of showing as "can't be fully measured" on every scan.
         if (safeCrashPath) {
             int fd = open(crashPath.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);

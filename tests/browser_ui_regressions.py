@@ -82,17 +82,6 @@ require(sharing, "wq_alert_action(@\"Cancel\"", "folder share cancel action")
 clear_preparation = sharing.split("static void wq_clear_preparation", 1)[1].split("static BOOL wq_present_share", 1)[0]
 require(clear_preparation, "if (!host) return;", "nil weak host association guard")
 
-external = (ROOT / "WQExternal.m").read_text()
-require(external, "- (void)revalidateSavedDestinationFolder", "PATCH bookmark revalidation routine")
-require(external, "UIApplicationDidBecomeActiveNotification", "PATCH revalidates after app foreground")
-require(external, "URLByResolvingBookmarkData", "PATCH resolves persistent folder bookmark")
-require(external, "bookmarkDataWithOptions:NSURLBookmarkCreationMinimalBookmark", "PATCH renews stale bookmark")
-require(external, "coordinateReadingItemAtURL:url", "PATCH verifies authorized folder with file coordination")
-require(external, "coordinateWritingItemAtURL:folderURL", "PATCH serializes destination writes")
-require(external, "external patch readback:", "PATCH logs post-write verification")
-require(external, "result=VERIFIED_SUCCESS", "PATCH reports success only after content read-back")
-require(external, "result=VERIFIED bytes=", "existing destination backup is verified")
-
 print("browser UI regression checks: PASS")
 
 # App backups never come out empty because access wasn't there yet, and an

@@ -1,6 +1,6 @@
 //
 //  WQArchive.m
-//  WQ Files
+//  EXTERNAL
 //
 
 #import "WQArchive.h"

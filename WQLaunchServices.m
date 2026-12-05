@@ -1,6 +1,6 @@
 //
 //  WQLaunchServices.m
-//  WQ Files
+//  EXTERNAL
 //  GPL-3.0-or-later.
 //
 
@@ -1532,7 +1532,7 @@ NSArray<NSString *> *wq_ls_bundle_containers(void)
     }
 }
 
-// Apple's apps are named in WQ Files' language (the tables hold "Weather",
+// Apple's apps are named in EXTERNAL' language (the tables hold "Weather",
 // "Stocks"…); every other app keeps its name exactly, even when it happens to
 // match a UI key such as "Files" or "Delete" (review CR-31).
 static NSString *wq_present_name(NSString *bundleID, NSString *name)
