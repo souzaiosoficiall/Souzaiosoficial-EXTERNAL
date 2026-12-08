@@ -2,7 +2,7 @@ name: Build unsigned Souzaiosoficial EXTERNAL IPA
 
 on:
   push:
-    branches: [main]
+    branches: [main, integracao-3105]
   workflow_dispatch:
 
 jobs:
