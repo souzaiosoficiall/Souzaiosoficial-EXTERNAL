@@ -215,7 +215,7 @@ struct ContentView: View {
                 )
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.displayName)
+                Text(item.project?.name ?? item.packageURL.deletingPathExtension().lastPathComponent)
                     .font(.system(size: 14, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
