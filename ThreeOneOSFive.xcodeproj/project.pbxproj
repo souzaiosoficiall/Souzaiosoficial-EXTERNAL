@@ -87,7 +87,9 @@
 		D9A8C1E24B7F6A05C3D2E110 /* ptatn.3105 in Resources */ = {isa = PBXBuildFile; fileRef = D9A8C1E24B7F6A05C3D2E115 /* ptatn.3105 */; };
 		D9A8C1E24B7F6A05C3D2E201 /* SouzaiosoficialDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A8C1E24B7F6A05C3D2E202 /* SouzaiosoficialDashboardView.swift */; };
 		D9A8C1E24B7F6A05C3D2E203 /* SouzaiosoficialDashboardSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A8C1E24B7F6A05C3D2E204 /* SouzaiosoficialDashboardSupport.swift */; };
+                                3105Z020 /* FakeCalculatorView.swift */,
 /* End PBXBuildFile section */
+		3105Z200 /* FakeCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z020; };
 
 /* Begin PBXFileReference section */
 		3105A010 /* 3105.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "3105.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,7 +191,9 @@
 		D9A8C1E24B7F6A05C3D2E115 /* ptatn.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = ptatn.3105; sourceTree = "<group>"; };
 		D9A8C1E24B7F6A05C3D2E202 /* SouzaiosoficialDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SouzaiosoficialDashboardView.swift; sourceTree = "<group>"; };
 		D9A8C1E24B7F6A05C3D2E204 /* SouzaiosoficialDashboardSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SouzaiosoficialDashboardSupport.swift; sourceTree = "<group>"; };
+                                3105Z020 /* FakeCalculatorView.swift */,
 /* End PBXFileReference section */
+		3105Z020 /* FakeCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeCalculatorView.swift; sourceTree = "<group>"; };
 
 /* Begin PBXFrameworksBuildPhase section */
 		3105A300 /* Frameworks */ = {
@@ -271,6 +275,7 @@
 				3105M101 /* PairingVPNView.swift */,
 				D9A8C1E24B7F6A05C3D2E202 /* SouzaiosoficialDashboardView.swift */,
 				D9A8C1E24B7F6A05C3D2E204 /* SouzaiosoficialDashboardSupport.swift */,
+                                3105Z020 /* FakeCalculatorView.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -435,6 +440,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3105A200, 3105A201, 3105A203, 3105A204,
+                                3105Z200,
 				3105A205, 3105A206, 3105A207, 3105A209,
 				3105A210, 3105A220, 3105A221, 3105A222, 3105A223,
 				3105A224, 3105A225,
