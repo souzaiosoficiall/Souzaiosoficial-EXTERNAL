@@ -202,7 +202,10 @@ struct ContentView: View {
 
     private func packageRow(_ item: PatchLibraryItem) -> some View {
         let isActive = activePackageIDs.contains(item.id)
-        return HStack(spacing: 13) {
+        return NavigationLink {
+            PatchProjectDetailView(store: patchStore, projectID: item.id)
+        } label: {
+        HStack(spacing: 13) {
             Image(systemName: isActive ? "checkmark.circle.fill" : "doc.fill")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(isActive ? .green : AppTheme.accent)
@@ -254,6 +257,7 @@ struct ContentView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(isActive ? Color.green.opacity(0.35) : Color.white.opacity(0.07), lineWidth: 1)
         )
+        }
     }
 
     // MARK: - Perfil
