@@ -108,7 +108,7 @@ struct ContentView: View {
     private var homeTab: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
-                Text("EXTERNAL ROLYPROXY")
+                Text("VERSAO NOVA")
                     .font(.system(size: 22, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 2)
