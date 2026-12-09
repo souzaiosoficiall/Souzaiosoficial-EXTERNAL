@@ -64,7 +64,7 @@ struct ContentView: View {
             CleanerView()
         }
         .sheet(item: $patchStore.passwordRequest, onDismiss: patchStore.cancelUnlock) { _ in
-            PatchUnlockPrompt(store: patchStore)
+            // PatchUnlockPrompt(store: patchStore)
         }
         .sheet(isPresented: $showImporter) {
             FileDocumentPicker(
