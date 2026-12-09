@@ -155,6 +155,10 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
 
+                if !patchStore.items.isEmpty {
+                    packagesListSection
+                }
+
                 operationStatus
                 usageWarning
             }
@@ -222,15 +226,43 @@ struct ContentView: View {
 
             Spacer()
 
-            Toggle("", isOn: Binding(
-                get: { isActive },
-                set: { newValue in
-                    togglePackage(item, enable: newValue)
+            HStack(spacing: 10) {
+                // Apply button
+                Button {
+                    togglePackage(item, enable: true)
+                } label: {
+                    Text("Aplicar")
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.white.opacity(0.15), in: Capsule())
                 }
-            ))
-            .labelsHidden()
-            .tint(.green)
-            .disabled(patchOperationBusy)
+                .disabled(patchOperationBusy || isActive)
+
+                // Restore button (green circle)
+                Button {
+                    togglePackage(item, enable: false)
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.green, in: Circle())
+                }
+                .disabled(patchOperationBusy || !isActive)
+
+                // Delete button
+                Button {
+                    patchStore.remove(item)
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.red.opacity(0.8), in: Circle())
+                }
+            }
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 68)
