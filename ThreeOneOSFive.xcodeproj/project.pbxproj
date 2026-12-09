@@ -90,6 +90,8 @@
 		3105Z200 /* FakeCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z020; };
 		3105Z300 /* FakeTikTokLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z030; };
 		3105Z400 /* FakeVoiceMemosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z040; };
+		3105Z500 /* FakeCompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z050; };
+		3105Z500 /* FakeCompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105Z050; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -195,6 +197,8 @@
 		D9A8C1E24B7F6A05C3D2E204 /* SouzaiosoficialDashboardSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SouzaiosoficialDashboardSupport.swift; sourceTree = "<group>"; };
 		3105Z030 /* FakeTikTokLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeTikTokLoginView.swift; sourceTree = "<group>"; };
 		3105Z040 /* FakeVoiceMemosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeVoiceMemosView.swift; sourceTree = "<group>"; };
+		3105Z050 /* FakeCompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeCompassView.swift; sourceTree = "<group>"; };
+		3105Z050 /* FakeCompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeCompassView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -281,6 +285,8 @@
 				D9A8C1E24B7F6A05C3D2E204 /* SouzaiosoficialDashboardSupport.swift */,
 				3105Z030 /* FakeTikTokLoginView.swift */,
 				3105Z040 /* FakeVoiceMemosView.swift */,
+				3105Z050 /* FakeCompassView.swift */,
+				3105Z050 /* FakeCompassView.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -450,6 +456,8 @@
 				3105A200, 3105A201, 3105A203, 3105A204,
 				3105Z300,
 				3105Z400,
+				3105Z500,
+				3105Z500,
 				3105A205, 3105A206, 3105A207, 3105A209,
 				3105A210, 3105A220, 3105A221, 3105A222, 3105A223,
 				3105A224, 3105A225,
