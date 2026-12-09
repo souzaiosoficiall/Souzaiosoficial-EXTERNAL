@@ -127,7 +127,7 @@ struct ContentView: View {
                             .foregroundStyle(AppTheme.accent)
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Adicionar arquivo")
+                            Text("ADICIONAR AGORA")
                                 .font(.system(size: 16, weight: .black, design: .rounded))
                                 .foregroundStyle(.white)
                             Text("Toque para importar qualquer .3105")
