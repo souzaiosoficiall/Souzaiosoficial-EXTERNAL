@@ -10,7 +10,7 @@ struct ContentView: View {
 
     @State private var showSettings = false
     @State private var showCleaner = false
-    @State private var // showLicenseNotice = true
+    @State private var showLicenseNotice = false
     @StateObject private var patchStore = PatchProjectStore()
 
     @State private var patchOperationBusy = false
