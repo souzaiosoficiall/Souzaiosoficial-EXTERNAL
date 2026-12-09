@@ -246,14 +246,51 @@ struct ContentView: View {
 
     private var profileTab: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Minha conta")
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Perfil")
                     .font(.system(size: 25, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 2)
 
-                profileInfoCard
-                developerSection
+                Button {
+                    if let url = URL(string: "https://t.me/rolyproxy") {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "paperplane.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Telegram criador")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                                .foregroundStyle(.white)
+                            Text("Toque para abrir o canal")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.45))
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.35))
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 70)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(Color.black.opacity(0.48))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 18)
             .padding(.top, 12)
