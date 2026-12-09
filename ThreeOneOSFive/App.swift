@@ -31,11 +31,8 @@ struct ThreeOneOSFiveApp: App {
                             calculatorUnlocked = true
                         }
                     }
-                } else if licenseManager.isActive {
                     ContentView()
                         .environmentObject(licenseManager)
-                } else {
-                    LicenseActivationView(manager: licenseManager)
                 }
             }
             .environmentObject(appState)
@@ -154,10 +151,8 @@ class AppState: ObservableObject {
                     self.exploitStatus = .success(method: "kexploit")
                     if KernelExploit.requiresSandboxEscape {
                         log("app: kernel exploit success — sandbox access verified")
-                    } else {
                         log("app: kernel exploit success — kernel access active")
                     }
-                } else {
                     self.exploitStatus = .failed(method: "kexploit", code: -1)
                     log("app: kernel exploit failed — relaunch the app before retrying")
                 }

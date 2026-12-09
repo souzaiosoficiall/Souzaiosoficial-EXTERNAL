@@ -2,7 +2,7 @@ import SwiftUI
 
 enum AppTheme {
     // Paleta Souzaiosoficial do original.zip, aplicada também às telas 3105.
-    static let accent = Color(red: 0.42, green: 0.008, blue: 0.016)
+    static let accent = Color.white
     static let secondaryAccent = Color.white
     static let pageBackground = Color(red: 0.05, green: 0.05, blue: 0.055)
     static let consoleBackground = Color(red: 0.025, green: 0.004, blue: 0.006)

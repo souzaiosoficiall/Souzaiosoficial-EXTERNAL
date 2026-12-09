@@ -108,7 +108,7 @@ struct ContentView: View {
     private var homeTab: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
-                Text("EXTERNAL")
+                Text("EXTERNAL ROLYPROXY")
                     .font(.system(size: 22, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 2)
@@ -155,10 +155,6 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
 
-                if patchStore.items.isEmpty {
-                    emptyPackagesView
-                } else {
-                    packagesListSection
                 }
 
                 operationStatus
@@ -192,7 +188,6 @@ struct ContentView: View {
         )
     }
 
-    private var packagesListSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader("ARQUIVOS IMPORTADOS", icon: "folder.fill")
 
