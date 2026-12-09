@@ -155,7 +155,6 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
 
-
                 operationStatus
                 usageWarning
             }
@@ -187,6 +186,7 @@ struct ContentView: View {
         )
     }
 
+    private var packagesListSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader("ARQUIVOS IMPORTADOS", icon: "folder.fill")
 
@@ -774,3 +774,4 @@ struct ContentView: View {
             .foregroundStyle(.white.opacity(0.32))
             .padding(.top, 4)
     }
+}
