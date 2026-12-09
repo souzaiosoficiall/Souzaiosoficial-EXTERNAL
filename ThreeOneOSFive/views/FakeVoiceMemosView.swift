@@ -46,7 +46,7 @@ struct FakeVoiceMemosView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "info.circle.fill")
                             .font(.system(size: 16))
-                        Text("Saiba Mais...")
+                        Text("Daha Fazla Bilgi...")
                             .font(.system(size: 16, weight: .medium))
                     }
                     .foregroundStyle(.blue)
@@ -59,7 +59,7 @@ struct FakeVoiceMemosView: View {
                     Button {
                         // Does nothing
                     } label: {
-                        Text("Aceitar e Continuar")
+                        Text("Kabul Et ve Devam Et")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
@@ -70,7 +70,7 @@ struct FakeVoiceMemosView: View {
                     Button {
                         // Does nothing
                     } label: {
-                        Text("Fechar Gravador")
+                        Text("Kaydediciyi Kapat")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
