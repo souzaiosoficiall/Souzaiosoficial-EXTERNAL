@@ -106,66 +106,8 @@ struct ContentView: View {
     // MARK: - Principal
 
     private var homeTab: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("EXTERNAL ROLYPROXY")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.top, 2)
-
-                Text("Importe qualquer arquivo .3105 para aplicar.")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.48))
-
-                // Big + button to import
-                Button {
-                    showImporter = true
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(AppTheme.accent)
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("ADICIONAR AGORA")
-                                .font(.system(size: 16, weight: .black, design: .rounded))
-                                .foregroundStyle(.white)
-                            Text("Toque para importar qualquer .3105")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.45))
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "square.and.arrow.down")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.white.opacity(0.35))
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(Color.black.opacity(0.48))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .stroke(AppTheme.accent.opacity(0.45), lineWidth: 1.5)
-                            )
-                    )
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
-
-                if !patchStore.items.isEmpty {
-                    packagesListSection
-                }
-
-                operationStatus
-                usageWarning
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 100)
-        }
+        PatchProjectsView()
+            .environmentObject(patchStore)
     }
 
     private var emptyPackagesView: some View {
