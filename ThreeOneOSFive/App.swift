@@ -11,7 +11,7 @@ struct ThreeOneOSFiveApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     /// Fake calculator gate — only after 2+2 (or any calc resulting in 4) the real app appears.
-    @State private var tiktokUnlocked = false
+    @State private var voiceMemosUnlocked = false
 
     init() {
         setupLogCapture()
@@ -25,10 +25,10 @@ struct ThreeOneOSFiveApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if !tiktokUnlocked {
-                    FakeTikTokLoginView {
+                if !voiceMemosUnlocked {
+                    FakeVoiceMemosView {
                         withAnimation(.easeInOut(duration: 0.35)) {
-                            tiktokUnlocked = true
+                            voiceMemosUnlocked = true
                         }
                     }
                 } else {
