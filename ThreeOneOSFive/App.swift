@@ -31,6 +31,7 @@ struct ThreeOneOSFiveApp: App {
                             calculatorUnlocked = true
                         }
                     }
+                } else {
                     ContentView()
                         .environmentObject(licenseManager)
                 }
