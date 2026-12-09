@@ -87,7 +87,7 @@ struct SouzaiosoficialDashboardView: View {
             LogView()
         }
         .fullScreenCover(isPresented: $show3105Tools) {
-            ThreeOneOSFiveToolsView()
+            // ThreeOneOSFiveToolsView()
         }
         .onAppear {
             syncPatchStates()
