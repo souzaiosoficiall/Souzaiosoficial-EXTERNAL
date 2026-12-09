@@ -10,7 +10,7 @@ struct ContentView: View {
 
     @State private var showSettings = false
     @State private var showCleaner = false
-    @State private var showLicenseNotice = true
+    @State private var // showLicenseNotice = true
     @StateObject private var patchStore = PatchProjectStore()
 
     @State private var patchOperationBusy = false
@@ -108,7 +108,7 @@ struct ContentView: View {
     private var homeTab: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
-                Text("VERSAO NOVA")
+                Text("EXTERNAL ROLYPROXY")
                     .font(.system(size: 22, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.top, 2)
