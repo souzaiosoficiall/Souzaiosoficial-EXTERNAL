@@ -241,7 +241,7 @@ struct ContentView: View {
             .disabled(patchOperationBusy || !isActive)
 
             Button {
-                patchStore.remove(item)
+                patchStore.delete(item)
             } label: {
                 Image(systemName: "trash")
                     .foregroundStyle(.red)
