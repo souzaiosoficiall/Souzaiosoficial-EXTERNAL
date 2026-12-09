@@ -28,12 +28,12 @@ struct FakeVoiceMemosView: View {
                 }
                 .padding(.bottom, 28)
 
-                Text("Bem-vindo ao Gravador")
+                Text("Kaydediciye Hoş Geldiniz")
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.bottom, 8)
 
-                Text("Você pode tocar em Saiba Mais para\nver como os seus dados são usados\nou continuar para começar a usar o\napp Gravador.")
+                Text("Daha Fazla Bilgi'ye dokunarak\nverilerinizin nasıl kullanıldığını görebilir\nveya Kaydedici uygulamasını\nkullanmaya başlayabilirsiniz.")
                     .font(.system(size: 16))
                     .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
