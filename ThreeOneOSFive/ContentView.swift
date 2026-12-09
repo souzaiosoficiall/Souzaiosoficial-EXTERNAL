@@ -188,14 +188,6 @@ struct ContentView: View {
         )
     }
 
-        VStack(alignment: .leading, spacing: 10) {
-            sectionHeader("ARQUIVOS IMPORTADOS", icon: "folder.fill")
-
-            ForEach(patchStore.items) { item in
-                packageRow(item)
-            }
-        }
-    }
 
     private func packageRow(_ item: PatchLibraryItem) -> some View {
         let isActive = activePackageIDs.contains(item.id)
