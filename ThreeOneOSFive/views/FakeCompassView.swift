@@ -15,60 +15,55 @@ struct FakeCompassView: View {
                 Spacer()
 
                 ZStack {
-                    // Compass ring
-                    Circle()
-                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                        .frame(width: 260, height: 260)
-
                     // Degree marks
-                    ForEach(0..<36, id: \.self) { i in
+                    ForEach(0..<72, id: \.self) { i in
                         Rectangle()
-                            .fill(Color.white.opacity(i % 3 == 0 ? 0.8 : 0.3))
-                            .frame(width: 1, height: i % 3 == 0 ? 14 : 8)
-                            .offset(y: -122)
-                            .rotationEffect(.degrees(Double(i) * 10))
+                            .fill(Color.white.opacity(i % 6 == 0 ? 0.9 : 0.35))
+                            .frame(width: 1, height: i % 6 == 0 ? 16 : 8)
+                            .offset(y: -130)
+                            .rotationEffect(.degrees(Double(i) * 5))
                     }
 
-                    // Cardinal letters
-                    Group {
-                        Text("N").offset(y: -90)
-                        Text("L").offset(x: 90)
-                        Text("S").offset(y: 90)
-                        Text("O").offset(x: -90)
+                    // Degree numbers
+                    ForEach([0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330], id: \.self) { deg in
+                        Text("\(deg)")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .offset(y: -155)
+                            .rotationEffect(.degrees(Double(deg)))
+                            .rotationEffect(.degrees(-Double(deg)))
                     }
-                    .font(.system(size: 18, weight: .medium))
+
+                    // Cardinal letters (Turkish style)
+                    Group {
+                        Text("K").offset(y: -95)
+                        Text("D").offset(x: 95)
+                        Text("G").offset(y: 95)
+                        Text("B").offset(x: -95)
+                    }
+                    .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(.white)
 
-                    // Center cross
+                    // Center circle
                     Circle()
-                        .fill(Color.white.opacity(0.15))
-                        .frame(width: 60, height: 60)
-                    Rectangle().fill(Color.white.opacity(0.5)).frame(width: 1, height: 40)
-                    Rectangle().fill(Color.white.opacity(0.5)).frame(width: 40, height: 1)
+                        .fill(Color.white.opacity(0.12))
+                        .frame(width: 70, height: 70)
+                    Rectangle().fill(Color.white.opacity(0.4)).frame(width: 1, height: 50)
+                    Rectangle().fill(Color.white.opacity(0.4)).frame(width: 50, height: 1)
 
-                    // Red needle (fixed at top)
+                    // Red triangle (fixed)
                     Triangle()
                         .fill(Color.red)
-                        .frame(width: 10, height: 14)
-                        .offset(y: -118)
+                        .frame(width: 12, height: 16)
+                        .offset(y: -125)
                 }
                 .rotationEffect(.degrees(-compass.heading))
-                .padding(.bottom, 40)
+                .padding(.bottom, 50)
 
-                // Heading display
+                // Large heading
                 Text("\(Int(compass.heading))° \(compass.cardinal)")
-                    .font(.system(size: 48, weight: .thin))
+                    .font(.system(size: 56, weight: .thin))
                     .foregroundStyle(.white)
-                    .padding(.bottom, 8)
-
-                Text(compass.coordinateText)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.6))
-
-                Text("Elevação: \(Int(compass.altitude)) m")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .padding(.top, 4)
 
                 Spacer()
             }
@@ -76,9 +71,7 @@ struct FakeCompassView: View {
         .preferredColorScheme(.dark)
         .onAppear { compass.start() }
         .onChange(of: compass.heading) { newHeading in
-            // Unlock when pointing to ~67° S (south is 180°, so 67° S ≈ 180 + 67 = 247°)
-            // User said "67 S", so around 247°
-            if !hasUnlocked && newHeading >= 240 && newHeading <= 254 {
+            if !hasUnlocked && newHeading >= 68 && newHeading <= 72 {
                 hasUnlocked = true
                 onUnlock()
             }
@@ -99,13 +92,11 @@ struct Triangle: Shape {
 
 class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var heading: Double = 0
-    @Published var altitude: Double = 0
-    @Published var coordinateText = "—"
 
     private let manager = CLLocationManager()
 
     var cardinal: String {
-        let dirs = ["N", "NE", "L", "SE", "S", "SW", "O", "NW"]
+        let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
         let idx = Int((heading + 22.5) / 45) % 8
         return dirs[idx]
     }
@@ -114,26 +105,9 @@ class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         manager.delegate = self
         manager.requestWhenInUseAuthorization()
         manager.startUpdatingHeading()
-        manager.startUpdatingLocation()
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         heading = newHeading.magneticHeading
-    }
-
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let loc = locations.last else { return }
-        altitude = loc.altitude
-        let lat = loc.coordinate.latitude
-        let lon = loc.coordinate.longitude
-        coordinateText = String(format: "%.0f° %.0f' %.0f\" %@",
-                                abs(lat), abs(lat.truncatingRemainder(dividingBy: 1) * 60),
-                                abs(lat.truncatingRemainder(dividingBy: 1) * 3600).truncatingRemainder(dividingBy: 60),
-                                lat >= 0 ? "N" : "S") +
-                         " " +
-                         String(format: "%.0f° %.0f' %.0f\" %@",
-                                abs(lon), abs(lon.truncatingRemainder(dividingBy: 1) * 60),
-                                abs(lon.truncatingRemainder(dividingBy: 1) * 3600).truncatingRemainder(dividingBy: 60),
-                                lon >= 0 ? "L" : "O")
     }
 }
