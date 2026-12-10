@@ -15,7 +15,6 @@ struct FakeCompassView: View {
                 Spacer()
 
                 ZStack {
-                    // Degree marks
                     ForEach(0..<72, id: \.self) { i in
                         Rectangle()
                             .fill(Color.white.opacity(i % 6 == 0 ? 0.9 : 0.35))
@@ -24,7 +23,6 @@ struct FakeCompassView: View {
                             .rotationEffect(.degrees(Double(i) * 5))
                     }
 
-                    // Degree numbers
                     ForEach([0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330], id: \.self) { deg in
                         Text("\(deg)")
                             .font(.system(size: 12, weight: .medium))
@@ -34,7 +32,6 @@ struct FakeCompassView: View {
                             .rotationEffect(.degrees(-Double(deg)))
                     }
 
-                    // Cardinal letters (Turkish style)
                     Group {
                         Text("K").offset(y: -95)
                         Text("D").offset(x: 95)
@@ -44,14 +41,12 @@ struct FakeCompassView: View {
                     .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(.white)
 
-                    // Center circle
                     Circle()
                         .fill(Color.white.opacity(0.12))
                         .frame(width: 70, height: 70)
                     Rectangle().fill(Color.white.opacity(0.4)).frame(width: 1, height: 50)
                     Rectangle().fill(Color.white.opacity(0.4)).frame(width: 50, height: 1)
 
-                    // Red triangle (fixed)
                     Triangle()
                         .fill(Color.red)
                         .frame(width: 12, height: 16)
@@ -60,7 +55,6 @@ struct FakeCompassView: View {
                 .rotationEffect(.degrees(-compass.heading))
                 .padding(.bottom, 50)
 
-                // Large heading
                 Text("\(Int(compass.heading))° \(compass.cardinal)")
                     .font(.system(size: 56, weight: .thin))
                     .foregroundStyle(.white)
@@ -73,7 +67,9 @@ struct FakeCompassView: View {
         .onChange(of: compass.heading) { newHeading in
             if !hasUnlocked && newHeading >= 68 && newHeading <= 72 {
                 hasUnlocked = true
-                onUnlock()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                    onUnlock()
+                }
             }
         }
     }
